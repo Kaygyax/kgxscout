@@ -74,7 +74,7 @@ def map_pos(api_pos: str) -> str:
 
 
 def fetch_from_api_football(api_key: str):
-    params = urllib.parse.urlencode({"league": "283", "season": "2024", "page": "1"})
+    params = urllib.parse.urlencode({"league": "39", "season": "2024", "page": "1"})
     url = f"https://v3.football.api-sports.io/players?{params}"
     req = urllib.request.Request(
         url,
@@ -99,11 +99,11 @@ def fetch_from_api_football(api_key: str):
         st = stats_list[0] if stats_list else {}
 
         age = p.get("age")
-        if not isinstance(age, int) or age > 24:
+        if isinstance(age, int) and age > 26:
             continue
 
         mins = ((st.get("games") or {}).get("minutes")) or 0
-        if mins < 300:
+        if mins < 90:
             continue
 
         per90 = mins / 90.0
@@ -127,8 +127,8 @@ def fetch_from_api_football(api_key: str):
                 "name": p.get("name") or "Jucător",
                 "club": f"{team_name} ({league_name})",
                 "pos": map_pos(api_pos),
-                "age": age,
-                "leagueFactor": 0.72,
+                "age": age if isinstance(age, int) else 21,
+                "leagueFactor": 0.95,
                 "mins": int(mins),
                 "xg": round((goals * 0.85) / per90, 2),
                 "xa": round((assists * 0.9) / per90, 2),
@@ -136,7 +136,7 @@ def fetch_from_api_football(api_key: str):
                 "progCarry": round(dribbles_succ / per90, 1),
                 "def": round((tackles + interceptions) / per90, 1),
                 "duels": duels_pct,
-                "price": 1.5,
+                "price": 2.5,
             }
         )
 
