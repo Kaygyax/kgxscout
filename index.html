@@ -641,6 +641,13 @@
   <script>
     (function () {
       const SHORTLIST_KEY = "kgxscout_shortlist_v1";
+      const SUBDOMAIN_URLS = {
+        all: "https://kgxscout.com/",
+        tactics: "https://tactics.kgxscout.com/",
+        scouting: "https://radar.kgxscout.com/",
+        methodology: "https://metodologie.kgxscout.com/",
+      };
+
       let dataset = { players: [], teams: {}, updatedAt: "" };
       let selectedPlayer = null;
       let currentFilteredPlayers = [];
@@ -1096,22 +1103,77 @@
         });
       }
 
-      function setupNavigation() {
+      function detectInitialView() {
+        const host = window.location.hostname.toLowerCase();
+        if (host.startsWith("tactics.")) return "tactics";
+        if (host.startsWith("radar.")) return "scouting";
+        if (host.startsWith("metodologie.")) return "methodology";
+
+        const params = new URLSearchParams(window.location.search);
+        const qView = params.get("view");
+        if (qView && SUBDOMAIN_URLS[qView]) return qView;
+
+        return "all";
+      }
+
+      function applyActiveView(view) {
         const sections = document.querySelectorAll("main > section[data-section]");
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.view === view);
+        });
+
+        sections.forEach((sec) => {
+          if (view === "all" || sec.dataset.section === view) {
+            sec.classList.remove("hidden");
+          } else {
+            sec.classList.add("hidden");
+          }
+        });
+      }
+
+      function setupNavigation() {
+        const initialView = detectInitialView();
+        applyActiveView(initialView);
+
         document.querySelectorAll(".nav-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
-            document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
             const view = btn.dataset.view;
-            sections.forEach((sec) => {
-              if (view === "all" || sec.dataset.section === view) {
-                sec.classList.remove("hidden");
-              } else {
-                sec.classList.add("hidden");
-              }
-            });
+            const targetUrl = SUBDOMAIN_URLS[view];
+
+            if (!targetUrl) {
+              applyActiveView(view);
+              return;
+            }
+
+            const targetHost = new URL(targetUrl).hostname.toLowerCase();
+            const currentHost = window.location.hostname.toLowerCase();
+
+            if (currentHost === targetHost) {
+              applyActiveView(view);
+              return;
+            }
+
+            window.location.href = targetUrl;
           });
         });
+      }
+
+      async function fetchPlayersDataset() {
+        const urls = [
+          `./players.json?v=${Date.now()}`,
+          `https://kgxscout.com/players.json?v=${Date.now()}`,
+        ];
+        let lastErr = null;
+        for (const url of urls) {
+          try {
+            const res = await fetch(url, { cache: "no-store" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error("Nu s-a putut încărca players.json");
       }
 
       async function init() {
@@ -1122,9 +1184,7 @@
         renderShortlist();
 
         try {
-          const res = await fetch(`./players.json?v=${Date.now()}`, { cache: "no-store" });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const raw = await res.json();
+          const raw = await fetchPlayersDataset();
           const players = enrichPlayers(raw.players);
           const teams = normalizeTeams(raw, players);
 
