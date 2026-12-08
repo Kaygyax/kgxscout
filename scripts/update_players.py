@@ -1,10 +1,11 @@
 import json
 import os
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
 OUTPUT_PATH = "players.json"
-# Opțional: poți seta în GitHub Secrets un URL către un feed JSON/API extern
+API_KEY = os.environ.get("FOOTBALL_API_KEY", "").strip()
 SOURCE_URL = os.environ.get("PLAYERS_SOURCE_URL", "").strip()
 
 DEFAULT_PLAYERS = [
@@ -59,6 +60,89 @@ DEFAULT_PLAYERS = [
 ]
 
 
+def map_pos(api_pos: str) -> str:
+    pos = (api_pos or "").strip().lower()
+    if pos.startswith("g"):
+        return "GK"
+    if pos.startswith("d"):
+        return "CB"
+    if pos.startswith("m"):
+        return "DM/CM"
+    if pos.startswith("a") or pos.startswith("f"):
+        return "ST"
+    return "DM/CM"
+
+
+def fetch_from_api_football(api_key: str):
+    params = urllib.parse.urlencode({"league": "283", "season": "2025", "page": "1"})
+    url = f"https://v3.football.api-sports.io/players?{params}"
+    req = urllib.request.Request(
+        url,
+        headers={
+            "x-apisports-key": api_key,
+            "User-Agent": "KGXScoutBot/1.0",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+
+    errors = payload.get("errors")
+    if errors:
+        raise RuntimeError(f"Eroare API-Football: {errors}")
+
+    items = payload.get("response") or []
+    mapped = []
+
+    for entry in items:
+        p = entry.get("player") or {}
+        stats_list = entry.get("statistics") or []
+        st = stats_list[0] if stats_list else {}
+
+        age = p.get("age")
+        if not isinstance(age, int) or age > 24:
+            continue
+
+        mins = ((st.get("games") or {}).get("minutes")) or 0
+        if mins < 300:
+            continue
+
+        per90 = mins / 90.0
+        goals = ((st.get("goals") or {}).get("total")) or 0
+        assists = ((st.get("goals") or {}).get("assists")) or 0
+        key_passes = ((st.get("passes") or {}).get("key")) or 0
+        tackles = ((st.get("tackles") or {}).get("total")) or 0
+        interceptions = ((st.get("tackles") or {}).get("interceptions")) or 0
+        dribbles_succ = ((st.get("dribbles") or {}).get("success")) or 0
+        duels_won = ((st.get("duels") or {}).get("won")) or 0
+        duels_total = ((st.get("duels") or {}).get("total")) or 0
+
+        duels_pct = round((duels_won / duels_total) * 100, 1) if duels_total > 0 else 55.0
+        team_name = ((st.get("team") or {}).get("name")) or "Club Necunoscut"
+        league_name = ((st.get("league") or {}).get("name")) or "Ligă"
+        api_pos = ((st.get("games") or {}).get("position")) or ""
+
+        mapped.append(
+            {
+                "id": p.get("id") or (len(mapped) + 1),
+                "name": p.get("name") or "Jucător",
+                "club": f"{team_name} ({league_name})",
+                "pos": map_pos(api_pos),
+                "age": age,
+                "leagueFactor": 0.72,
+                "mins": int(mins),
+                "xg": round((goals * 0.85) / per90, 2),
+                "xa": round((assists * 0.9) / per90, 2),
+                "progPass": round(key_passes / per90, 1),
+                "progCarry": round(dribbles_succ / per90, 1),
+                "def": round((tackles + interceptions) / per90, 1),
+                "duels": duels_pct,
+                "price": 1.5,
+            }
+        )
+
+    return mapped
+
+
 def fetch_external_players(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": "KGXScoutBot/1.0"})
     with urllib.request.urlopen(req, timeout=20) as resp:
@@ -72,7 +156,22 @@ def fetch_external_players(url: str):
 
 def main():
     players = DEFAULT_PLAYERS
-    if SOURCE_URL:
+
+    if API_KEY:
+        try:
+            fetched = fetch_from_api_football(API_KEY)
+            if fetched:
+                players = fetched
+            else:
+                print("API-Football a răspuns fără jucători eligibili; păstrez lista curentă.")
+        except Exception as exc:
+            print(f"Avertisment la citirea API-Football: {exc}. Păstrez lista curentă.")
+            if os.path.exists(OUTPUT_PATH):
+                with open(OUTPUT_PATH, "r", encoding="utf-8") as f:
+                    existing = json.load(f)
+                    if isinstance(existing.get("players"), list) and existing["players"]:
+                        players = existing["players"]
+    elif SOURCE_URL:
         try:
             fetched = fetch_external_players(SOURCE_URL)
             if fetched:
