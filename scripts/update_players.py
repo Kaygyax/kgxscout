@@ -37,7 +37,10 @@ def api_get(endpoint: str, params: dict) -> dict:
     headers = {"x-apisports-key": API_KEY}
     resp = requests.get(f"{BASE_URL}/{endpoint}", headers=headers, params=params, timeout=30)
     resp.raise_for_status()
-    return resp.json()
+    data = resp.json()
+    if data.get("errors"):
+        print("API errors:", data.get("errors"))
+    return data
 
 
 def compute_kgx_score(pos: str, age: int, mins: int, goals: int, assists: int, rating: float, league_factor: float) -> float:
