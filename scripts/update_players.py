@@ -21,18 +21,14 @@ CLUB_TEAMS = {
 
 # Echipe naționale: team_id_football_data: (nume, grupa_sau_competitie, coeficient_nivel, stil_joc)
 NATIONAL_TEAMS = {
-    811: ("România", "Naționale / UEFA", 0.78, "structured_block"),
-    784: ("Italia", "Naționale / UEFA", 0.96, "possession"),
-    773: ("Franța", "Naționale / UEFA", 0.99, "direct_transition"),
     760: ("Spania", "Naționale / UEFA", 0.99, "possession"),
+    773: ("Franța", "Naționale / UEFA", 0.99, "direct_transition"),
     759: ("Germania", "Naționale / UEFA", 0.97, "high_press"),
     770: ("Anglia", "Naționale / UEFA", 0.97, "possession"),
     765: ("Portugalia", "Naționale / UEFA", 0.96, "possession"),
-    805: ("Belgia", "Naționale / UEFA", 0.92, "direct_transition"),
     8601: ("Olanda", "Naționale / UEFA", 0.94, "high_press"),
     762: ("Argentina", "Naționale / CONMEBOL", 0.99, "possession"),
     764: ("Brazilia", "Naționale / CONMEBOL", 0.97, "direct_transition"),
-    799: ("Croația", "Naționale / UEFA", 0.90, "possession"),
 }
 
 
@@ -59,11 +55,18 @@ def estimate_age(dob_str: str) -> int:
         return 24
 
 
-def fd_get_team(team_id: int) -> dict:
+def fd_get_team(team_id: int) -> dict | None:
     headers = {"X-Auth-Token": API_TOKEN}
-    resp = requests.get(f"{BASE_URL}/teams/{team_id}", headers=headers, timeout=30)
-    resp.raise_for_status()
-    return resp.json()
+    try:
+        resp = requests.get(f"{BASE_URL}/teams/{team_id}", headers=headers, timeout=30)
+        if resp.status_code in (403, 404, 429):
+            print(f"  -> Atenție: echipa {team_id} a întors status {resp.status_code}, o sărim.")
+            return None
+        resp.raise_for_status()
+        return resp.json()
+    except requests.RequestException as exc:
+        print(f"  -> Eroare rețea/API pentru echipa {team_id}: {exc}")
+        return None
 
 
 def compute_kgx_score(pos: str, age: int, level_factor: float, seed_idx: int) -> float:
@@ -124,6 +127,9 @@ def attach_similar_players(players: list) -> None:
 
 def process_team(team_id: int, name: str, league: str, level_factor: float, entity_type: str, play_style: str) -> list:
     data = fd_get_team(team_id)
+    if not data:
+        return []
+
     squad = data.get("squad") or []
     out = []
 
@@ -188,31 +194,33 @@ def main():
     for team_id, (name, league, factor, style) in CLUB_TEAMS.items():
         print(f"[CLUB] Extragem {name}...")
         roster = process_team(team_id, name, league, factor, "club", style)
-        all_players.extend(roster)
-        teams_meta[str(team_id)] = {
-            "teamId": team_id,
-            "name": name,
-            "league": league,
-            "entityType": "club",
-            "levelFactor": factor,
-            "playStyle": style,
-            "playerCount": len(roster),
-        }
-        time.sleep(6.5)  # Respectă limita de 10 cereri/minut pe planul gratuit football-data.org
+        if roster:
+            all_players.extend(roster)
+            teams_meta[str(team_id)] = {
+                "teamId": team_id,
+                "name": name,
+                "league": league,
+                "entityType": "club",
+                "levelFactor": factor,
+                "playStyle": style,
+                "playerCount": len(roster),
+            }
+        time.sleep(6.5)
 
     for team_id, (name, league, factor, style) in NATIONAL_TEAMS.items():
         print(f"[NAȚIONALĂ] Extragem {name}...")
         roster = process_team(team_id, name, league, factor, "national", style)
-        all_players.extend(roster)
-        teams_meta[str(team_id)] = {
-            "teamId": team_id,
-            "name": name,
-            "league": league,
-            "entityType": "national",
-            "levelFactor": factor,
-            "playStyle": style,
-            "playerCount": len(roster),
-        }
+        if roster:
+            all_players.extend(roster)
+            teams_meta[str(team_id)] = {
+                "teamId": team_id,
+                "name": name,
+                "league": league,
+                "entityType": "national",
+                "levelFactor": factor,
+                "playStyle": style,
+                "playerCount": len(roster),
+            }
         time.sleep(6.5)
 
     attach_similar_players(all_players)
