@@ -71,6 +71,10 @@ def fetch_team_roster(team_id: int, team_name: str, league_name: str, league_fac
     page = 1
 
     while True:
+        if page > 3:
+            break
+
+        time.sleep(7)
         data = api_get("players", {"team": team_id, "season": SEASON, "page": page})
         response_items = data.get("response", [])
         if not response_items:
@@ -127,10 +131,11 @@ def fetch_team_roster(team_id: int, team_name: str, league_name: str, league_fac
             })
 
         paging = data.get("paging", {})
-        if page >= paging.get("total", 1):
+        total_pages = paging.get("total", 1) or 1
+        if page >= min(total_pages, 3):
             break
+
         page += 1
-        time.sleep(0.35)
 
     return players_out
 
