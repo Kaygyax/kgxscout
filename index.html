@@ -704,16 +704,18 @@
           const horizon = inferHorizon(p);
           const valueIndex = inferValueIndex(p);
           const mins = Number(p.mins ?? 0);
-          const isUndervalued = typeof p.isUndervalued === "boolean"
-            ? p.isUndervalued
-            : Boolean(valueIndex >= 55 && mins >= 360);
+          const kgxScore = Number(p.kgxScore ?? 60);
+          const price = Number(p.price ?? 10);
+          const isUndervalued = Boolean(
+            (valueIndex >= 32 && mins >= 300) ||
+            (kgxScore >= 72 && price <= 28 && mins >= 300)
+          );
           const duels = Number(p.duels ?? 50);
           const xg = Number(p.xg ?? 0);
           const xa = Number(p.xa ?? 0);
           const progPass = Number(p.progPass ?? 0);
           const progCarry = Number(p.progCarry ?? progPass * 0.65);
           const defVal = Number(p.def ?? duels / 35);
-          const kgxScore = Number(p.kgxScore ?? 60);
 
           return {
             ...p,
@@ -832,36 +834,55 @@
         const squadPool = players.filter((p) => String(p.teamId) === String(myTeamId));
         const pool = squadPool.length >= 11 ? squadPool : players;
 
-        const scored = pool.map((p) => {
+        const slots = formation === "5-3-2"
+          ? ["GK", "CB", "CB", "CB", "CM", "CM", "CM", "ST", "ST", "CM", "CB"]
+          : formation === "4-2-3-1"
+          ? ["GK", "CB", "CB", "CM", "CM", "CM", "CM", "CM", "ST", "ST", "CB"]
+          : ["GK", "CB", "CB", "CM", "CM", "CM", "ST", "ST", "ST", "CB", "CM"];
+
+        function scoreForSlot(p, role) {
           const ti = p.tacticalIndices || {};
           const defS = Number(ti.defensive ?? 60);
           const attS = Number(ti.attacking ?? 60);
           const trnS = Number(ti.transition ?? 60);
-          const matchFit = formation === "5-3-2"
-            ? Number(p.kgxScore ?? 60) * 0.5 + defS * 0.25 + trnS * 0.25
-            : Number(p.kgxScore ?? 60) * 0.55 + attS * 0.25 + trnS * 0.2;
-          return { ...p, matchFitScore: Number(matchFit.toFixed(1)) };
-        }).sort((a, b) => b.matchFitScore - a.matchFitScore);
+          const base = Number(p.kgxScore ?? 60) * 0.55;
 
-        const slots = formation === "5-3-2"
-          ? ["GK", "CB", "CB", "CB", "CM", "CM", "CM", "CM", "CM", "ST", "ST"]
-          : formation === "4-2-3-1"
-          ? ["GK", "CB", "CB", "CB", "CB", "CM", "CM", "CM", "CM", "ST", "ST"]
-          : ["GK", "CB", "CB", "CB", "CB", "CM", "CM", "CM", "ST", "ST", "ST"];
+          let roleBonus = 0;
+          if (p.pos === role) roleBonus += 12;
+          else if (role === "GK" && p.pos !== "GK") roleBonus -= 40;
+          else if (role === "ST" && p.pos === "ST") roleBonus += 14;
+          else if (role === "CB" && p.pos === "CB") roleBonus += 10;
+
+          const styleScore = role === "ST"
+            ? attS * 0.3 + trnS * 0.15
+            : role === "CB" || role === "GK"
+            ? defS * 0.3 + trnS * 0.15
+            : trnS * 0.25 + attS * 0.15;
+
+          return Number((base + styleScore + roleBonus).toFixed(1));
+        }
 
         const usedIds = new Set();
         const startingXI = [];
 
         for (const role of slots) {
-          const pick = scored.find((p) => !usedIds.has(p.id) && p.pos === role)
-            || scored.find((p) => !usedIds.has(p.id));
+          const candidates = pool
+            .filter((p) => !usedIds.has(p.id))
+            .map((p) => ({ ...p, matchFitScore: scoreForSlot(p, role) }))
+            .sort((a, b) => b.matchFitScore - a.matchFitScore);
+
+          const pick = candidates[0];
           if (pick) {
             usedIds.add(pick.id);
             startingXI.push({ ...pick, assignedRole: role });
           }
         }
 
-        const bench = scored.filter((p) => !usedIds.has(p.id)).slice(0, 7);
+        const bench = pool
+          .filter((p) => !usedIds.has(p.id))
+          .map((p) => ({ ...p, matchFitScore: scoreForSlot(p, p.pos) }))
+          .sort((a, b) => b.matchFitScore - a.matchFitScore)
+          .slice(0, 7);
 
         return { formation, myName, oppName, approach, rationale, startingXI, bench };
       }
