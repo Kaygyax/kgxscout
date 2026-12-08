@@ -1,347 +1,455 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html lang="ro" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KGXScout — Echipe, Loturi & Înlocuitori Automatați</title>
+  <title>KGXScout.com — Predictive Football & Squad Replacement Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg: #0b101b;
-      --panel: #131b2e;
-      --panel-2: #19243d;
-      --text: #eef2ff;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-2: #38bdf8;
-      --border: #26334d;
+    .bg-pitch-grid {
+      background-image:
+        linear-gradient(to right, rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+      background-size: 36px 36px;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--border);
-      background: #0e1524;
-    }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header .meta { color: var(--muted); font-size: 0.85rem; }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 16px 24px;
-      border-bottom: 1px solid var(--border);
-      background: var(--panel);
-    }
-    select, input {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.92rem;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 20px;
-      padding: 20px 24px;
-    }
-    @media (max-width: 960px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .card h2 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-    th, td {
-      text-align: left;
-      padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
-    }
-    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
-    tr.player-row { cursor: pointer; transition: background 0.15s; }
-    tr.player-row:hover { background: var(--panel-2); }
-    tr.selected { background: rgba(56, 189, 248, 0.14); }
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      background: var(--panel-2);
-      color: var(--accent-2);
-      border: 1px solid var(--border);
-    }
-    .score { font-weight: 700; color: var(--accent); }
-    .replacement-item {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .replacement-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      font-weight: 700;
-    }
-    .replacement-sub {
-      color: var(--muted);
-      font-size: 0.84rem;
-      margin-top: 4px;
-    }
-    .delta { color: var(--accent); font-weight: 700; }
-    .empty { color: var(--muted); font-size: 0.92rem; padding: 12px 0; }
   </style>
 </head>
-<body>
-  <header>
-    <div>
-      <h1>KGXScout</h1>
-      <div class="meta">Selectează o echipă și apasă pe un jucător pentru a vedea automat înlocuitori mai buni de la alte cluburi</div>
+<body class="bg-[#060913] text-slate-100 min-h-screen font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- 1. NAVBAR STICKY -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#060913]/90 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 font-extrabold tracking-tight group-hover:border-cyan-300 transition">
+          KGX
+        </div>
+        <div>
+          <span class="font-bold text-lg tracking-tight text-white">KGXScout</span><span class="text-cyan-400 font-semibold text-sm">.com</span>
+          <p class="text-[10px] uppercase tracking-widest text-slate-400">Predictive Football Lab</p>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+        <a href="#motor-scouting" class="hover:text-cyan-400 transition">Motor Scouting</a>
+        <a href="#metodologie" class="hover:text-cyan-400 transition">Metodologie</a>
+      </nav>
+
+      <div class="flex items-center gap-3 text-xs sm:text-sm">
+        <span id="last-updated" class="text-slate-400 hidden lg:inline">Se încarcă datele...</span>
+        <a href="#motor-scouting" class="px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold transition">
+          Alege Clubul
+        </a>
+      </div>
     </div>
-    <div class="meta" id="updatedAt">Se încarcă datele...</div>
   </header>
 
-  <section class="controls">
-    <label>
-      Echipă:
-      <select id="teamSelect"></select>
-    </label>
-    <label>
-      Post:
-      <select id="posSelect">
-        <option value="ALL">Toate posturile</option>
-        <option value="GK">GK</option>
-        <option value="CB">CB</option>
-        <option value="FB">FB</option>
-        <option value="DM/CM">DM/CM</option>
-        <option value="AM/W">AM/W</option>
-        <option value="ST">ST</option>
-      </select>
-    </label>
-    <label>
-      Caută jucător / club:
-      <input id="searchInput" type="text" placeholder="ex. Borza, Rapid, ST..." />
-    </label>
+  <!-- 2. HERO SECTION -->
+  <section class="relative bg-pitch-grid border-b border-slate-800/80 py-10 sm:py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="max-w-3xl">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-4">
+          KGXScout Live Scouting Terminal
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+          Analiză de Lot & <span class="text-cyan-400">Înlocuitori Recomandați</span>
+        </h1>
+        <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
+          Selectează un club pentru a-i inspecta lotul complet, apoi apasă pe orice jucător pentru a vedea automat
+          înlocuitori de pe același post de la alte cluburi, ordonați după scorul KGXScout și eficiența investiției.
+        </p>
+      </div>
+
+      <div id="kpi-strip" class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Cluburi Active</div>
+          <div id="kpi-clubs" class="text-2xl font-extrabold text-white mt-1">0</div>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Jucători în Bază</div>
+          <div id="kpi-players" class="text-2xl font-extrabold text-cyan-400 mt-1">0</div>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Lider Scor KGX</div>
+          <div id="kpi-top-player" class="text-lg font-bold text-emerald-400 mt-1 truncate">—</div>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+          <div class="text-xs text-slate-400">Cea Mai Bună Valoare / Preț</div>
+          <div id="kpi-best-value" class="text-lg font-bold text-amber-300 mt-1 truncate">—</div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <main class="grid">
-    <section class="card">
-      <h2>
-        <span id="squadTitle">Lot echipă</span>
-        <span class="badge" id="squadCount">0 jucători</span>
-      </h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Jucător</th>
-            <th>Post</th>
-            <th>Vârstă</th>
-            <th>KGX</th>
-            <th>Preț est.</th>
-          </tr>
-        </thead>
-        <tbody id="squadBody"></tbody>
-      </table>
-    </section>
+  <!-- 3. MOTOR SCOUTING: SELECTOR CLUB + LOT + ÎNLOCUITORI -->
+  <main id="motor-scouting" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
 
-    <aside class="card">
-      <h2>
-        <span>Înlocuitori recomandați</span>
-        <span class="badge" id="altCount">0 opțiuni</span>
-      </h2>
-      <div id="selectedSummary" class="empty">Apasă pe un jucător din tabelul din stânga.</div>
-      <div id="replacementsList"></div>
-    </aside>
+    <!-- FILTRE PRINCIPALE -->
+    <div class="bg-slate-900/75 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+      <div class="md:col-span-5">
+        <label for="club-select" class="block text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">
+          1. Alege Clubul (Lot Complet)
+        </label>
+        <select id="club-select" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+          <option value="ALL">Toate cluburile din baza de date</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-4">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+          2. Filtrează Postul în Lot
+        </label>
+        <div id="pos-filters" class="flex flex-wrap gap-1.5">
+          <button type="button" data-pos="ALL" class="pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950">TOATE</button>
+          <button type="button" data-pos="GK" class="pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">GK</button>
+          <button type="button" data-pos="CB" class="pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">CB</button>
+          <button type="button" data-pos="FB" class="pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">FB</button>
+          <button type="button" data-pos="CM" class="pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">CM</button>
+          <button type="button" data-pos="AM/W" class="pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">AM/W</button>
+          <button type="button" data-pos="ST" class="pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">ST</button>
+        </div>
+      </div>
+
+      <div class="md:col-span-3">
+        <label for="search-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+          3. Caută Jucător sau Ligă
+        </label>
+        <input id="search-input" type="text" placeholder="Ex: Akanji, Premier League..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-cyan-400" />
+      </div>
+    </div>
+
+    <!-- ZONA PRINCIPALĂ: LOT CLUB (STÂNGA) + ÎNLOCUITORI RECOMANDAȚI (DREAPTA) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- TABEL LOT ECHIPĂ -->
+      <div class="lg:col-span-7 bg-slate-900/75 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <h2 id="roster-title" class="font-bold text-base sm:text-lg text-white">Lot Jucători</h2>
+            <p class="text-xs text-slate-400">Apasă pe un rând pentru a genera automat înlocuitori de la alte cluburi</p>
+          </div>
+          <span id="roster-count" class="shrink-0 text-xs font-semibold px-3 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            0 jucători
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-950/60">
+                <th class="py-3 px-4">Jucător / Club</th>
+                <th class="py-3 px-3">Post</th>
+                <th class="py-3 px-3">Vârstă</th>
+                <th class="py-3 px-3">Min</th>
+                <th class="py-3 px-3">Scor KGX</th>
+                <th class="py-3 px-4 text-right">Cotă</th>
+              </tr>
+            </thead>
+            <tbody id="roster-tbody" class="divide-y divide-slate-800/70">
+              <tr>
+                <td colspan="6" class="py-8 text-center text-slate-400">Se încarcă loturile...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PANOU ÎNLOCUITORI RECOMANDAȚI -->
+      <aside class="lg:col-span-5 bg-slate-900/75 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-emerald-400">Scouting Automat</span>
+            <h3 class="font-bold text-base sm:text-lg text-white">Înlocuitori Recomandați</h3>
+          </div>
+          <button id="reset-filters-btn" type="button" class="text-xs text-cyan-400 hover:text-cyan-300 underline">
+            Resetează filtrele
+          </button>
+        </div>
+
+        <div id="selected-player-card" class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 text-sm text-slate-400">
+          Selectează un jucător din tabelul din stânga pentru a vedea alternativele de pe același post de la alte cluburi.
+        </div>
+
+        <div id="replacements-list" class="space-y-3"></div>
+      </aside>
+    </div>
+
+    <!-- METODOLOGIE SCURTĂ -->
+    <section id="metodologie" class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-5 text-xs sm:text-sm text-slate-400 leading-relaxed">
+      <h4 class="text-white font-semibold mb-1">Cum funcționează recomandările de înlocuitori</h4>
+      <p>
+        Motorul filtrează jucătorii de pe <strong class="text-slate-200">același post</strong> (<code class="text-cyan-300">pos</code>)
+        din <strong class="text-slate-200">alte cluburi</strong> decât echipa jucătorului selectat și îi ordonează în funcție de scorul
+        <strong class="text-slate-200">KGXScout</strong> (ajustat la dificultatea ligii, vârstă și minutele jucate) și raportul față de cota estimată.
+      </p>
+    </section>
   </main>
 
   <script>
     let allPlayers = [];
+    let selectedClub = 'ALL';
+    let selectedPos = 'ALL';
+    let searchQuery = '';
     let selectedPlayerId = null;
 
-    function calcScore(p) {
-      if (typeof p.kgxScore === "number") return p.kgxScore;
-      const xg = Number(p.xg || 0);
-      const xa = Number(p.xa || 0);
-      const pp = Number(p.progPass || 0);
-      const pc = Number(p.progCarry || 0);
-      const df = Number(p.def || 0);
-      const du = Number(p.duels || 50);
-      const lf = Number(p.leagueFactor || 0.75);
-      const raw = (xg * 40) + (xa * 45) + (pp * 4) + (pc * 4.5) + (df * 4.5) + (du * 0.25);
-      return Math.round(Math.max(10, Math.min(99, raw * (0.75 + 0.25 * lf))) * 10) / 10;
+    function getTeamLabel(p) {
+      return p.team || p.club || 'Club necunoscut';
     }
 
-    function getTeamName(p) {
-      if (p.team) return p.team;
-      if (p.club) return String(p.club).split(" (")[0];
-      return "Club Necunoscut";
+    function getValueScore(p) {
+      const score = Number(p.kgxScore || 0);
+      const price = Math.max(0.3, Number(p.price || 1));
+      return score / Math.sqrt(price);
     }
 
-    function getLeagueName(p) {
-      if (p.league) return p.league;
-      if (p.club && p.club.includes("(")) {
-        return p.club.split("(").pop().replace(")", "").trim();
+    async function loadPlayers() {
+      try {
+        const res = await fetch(`./players.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        allPlayers = Array.isArray(data.players) ? data.players : [];
+
+        if (data.updatedAt) {
+          const dt = new Date(data.updatedAt);
+          if (!Number.isNaN(dt.getTime())) {
+            document.getElementById('last-updated').textContent =
+              `Actualizat: ${dt.toLocaleString('ro-RO')}`;
+          }
+        }
+
+        updateKPIs();
+        populateClubs();
+        renderRoster();
+      } catch (err) {
+        console.error('Eroare la încărcarea players.json:', err);
+        document.getElementById('roster-tbody').innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-rose-400">
+              Nu s-a putut încărca <code>players.json</code>. Rulează workflow-ul de actualizare și reîncarcă pagina.
+            </td>
+          </tr>`;
       }
-      return "Ligă";
     }
 
-    function renderTeams() {
-      const select = document.getElementById("teamSelect");
-      const teams = [...new Set(allPlayers.map(getTeamName))].sort((a, b) => a.localeCompare(b));
-      select.innerHTML = `<option value="ALL">Toate echipele (${teams.length})</option>` +
-        teams.map(t => `<option value="${encodeURIComponent(t)}">${t}</option>`).join("");
+    function updateKPIs() {
+      const clubsSet = new Set(allPlayers.map(p => getTeamLabel(p)));
+      document.getElementById('kpi-clubs').textContent = clubsSet.size;
+      document.getElementById('kpi-players').textContent = allPlayers.length;
+
+      if (allPlayers.length > 0) {
+        const topKgx = [...allPlayers].sort((a, b) => (b.kgxScore || 0) - (a.kgxScore || 0))[0];
+        document.getElementById('kpi-top-player').textContent =
+          `${topKgx.name} (${Number(topKgx.kgxScore || 0).toFixed(1)})`;
+
+        const bestVal = [...allPlayers].sort((a, b) => getValueScore(b) - getValueScore(a))[0];
+        document.getElementById('kpi-best-value').textContent =
+          `${bestVal.name} (${Number(bestVal.price || 0).toFixed(1)}M €)`;
+      }
     }
 
-    function renderSquad() {
-      const teamVal = document.getElementById("teamSelect").value;
-      const posVal = document.getElementById("posSelect").value;
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    function populateClubs() {
+      const select = document.getElementById('club-select');
+      const clubsMap = new Map();
 
-      const filtered = allPlayers.filter(p => {
-        const tName = getTeamName(p);
-        const matchTeam = teamVal === "ALL" || encodeURIComponent(tName) === teamVal;
-        const matchPos = posVal === "ALL" || p.pos === posVal;
-        const matchQuery = !q ||
-          String(p.name || "").toLowerCase().includes(q) ||
-          tName.toLowerCase().includes(q) ||
-          String(p.pos || "").toLowerCase().includes(q);
-        return matchTeam && matchPos && matchQuery;
-      }).sort((a, b) => calcScore(b) - calcScore(a));
+      allPlayers.forEach(p => {
+        const team = getTeamLabel(p);
+        clubsMap.set(team, (clubsMap.get(team) || 0) + 1);
+      });
 
-      document.getElementById("squadTitle").textContent =
-        teamVal === "ALL" ? "Toți jucătorii" : `Lot: ${decodeURIComponent(teamVal)}`;
-      document.getElementById("squadCount").textContent = `${filtered.length} jucători`;
+      const sortedClubs = Array.from(clubsMap.entries()).sort((a, b) => a[0].localeCompare(b[0], 'ro'));
 
-      const tbody = document.getElementById("squadBody");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="empty">Niciun jucător găsit pentru filtrele alese.</td></tr>`;
+      select.innerHTML = `<option value="ALL">Toate cluburile (${allPlayers.length} jucători)</option>`;
+      sortedClubs.forEach(([club, count]) => {
+        const opt = document.createElement('option');
+        opt.value = club;
+        opt.textContent = `${club} (${count} jucători)`;
+        select.appendChild(opt);
+      });
+
+      if (selectedClub !== 'ALL' && !clubsMap.has(selectedClub)) {
+        selectedClub = 'ALL';
+      }
+      select.value = selectedClub;
+    }
+
+    function renderRoster() {
+      const tbody = document.getElementById('roster-tbody');
+      const title = document.getElementById('roster-title');
+      const countBadge = document.getElementById('roster-count');
+
+      const filtered = allPlayers
+        .filter(p => selectedClub === 'ALL' || getTeamLabel(p) === selectedClub)
+        .filter(p => selectedPos === 'ALL' || p.pos === selectedPos)
+        .filter(p => {
+          if (!searchQuery) return true;
+          const haystack = `${p.name || ''} ${p.club || ''} ${p.team || ''} ${p.league || ''}`.toLowerCase();
+          return haystack.includes(searchQuery);
+        })
+        .sort((a, b) => (b.kgxScore || 0) - (a.kgxScore || 0));
+
+      title.textContent = selectedClub === 'ALL' ? 'Toți Jucătorii' : `Lot ${selectedClub}`;
+      countBadge.textContent = `${filtered.length} jucători`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400">
+              Niciun jucător nu corespunde filtrelor curente.
+            </td>
+          </tr>`;
+        document.getElementById('replacements-list').innerHTML = '';
         return;
+      }
+
+      const stillExists = filtered.some(p => p.id === selectedPlayerId);
+      if (!stillExists) {
+        selectedPlayerId = filtered[0].id;
       }
 
       tbody.innerHTML = filtered.map(p => {
-        const score = calcScore(p);
-        const isSel = p.id === selectedPlayerId;
-        const priceStr = p.price ? `${Number(p.price).toFixed(1)} M€` : "—";
+        const isSelected = p.id === selectedPlayerId;
         return `
-          <tr class="player-row ${isSel ? "selected" : ""}" onclick="selectPlayer(${p.id})">
-            <td>
-              <div><strong>${p.name}</strong></div>
-              <div class="meta">${getTeamName(p)} • ${getLeagueName(p)}</div>
+          <tr onclick="selectPlayer(${p.id})" class="cursor-pointer transition ${isSelected ? 'bg-cyan-500/15' : 'hover:bg-slate-800/50'}">
+            <td class="py-3 px-4">
+              <div class="font-semibold text-white">${p.name || 'Necunoscut'}</div>
+              <div class="text-xs text-slate-400">${p.club || getTeamLabel(p)}</div>
             </td>
-            <td><span class="badge">${p.pos || "—"}</span></td>
-            <td>${p.age ?? "—"}</td>
-            <td class="score">${score.toFixed(1)}</td>
-            <td>${priceStr}</td>
+            <td class="py-3 px-3">
+              <span class="px-2 py-0.5 rounded text-xs font-bold bg-slate-800 text-cyan-300">${p.pos || '-'}</span>
+            </td>
+            <td class="py-3 px-3 text-slate-300">${p.age || '-'} ani</td>
+            <td class="py-3 px-3 text-slate-400">${p.mins || 0}'</td>
+            <td class="py-3 px-3">
+              <span class="font-bold text-emerald-400">${Number(p.kgxScore || 0).toFixed(1)}</span>
+            </td>
+            <td class="py-3 px-4 text-right font-medium text-slate-200">${Number(p.price || 0).toFixed(1)}M €</td>
           </tr>
         `;
-      }).join("");
+      }).join('');
+
+      selectPlayer(selectedPlayerId, false);
     }
 
-    function selectPlayer(id) {
-      selectedPlayerId = id;
-      renderSquad();
-
-      const target = allPlayers.find(p => p.id === id);
+    function selectPlayer(playerId, updateTableHighlight = true) {
+      selectedPlayerId = playerId;
+      const target = allPlayers.find(p => p.id === playerId);
       if (!target) return;
 
-      const targetScore = calcScore(target);
-      const targetTeam = getTeamName(target).toLowerCase();
-
-      document.getElementById("selectedSummary").innerHTML = `
-        <div><strong>Jucător selectat:</strong> ${target.name} (${target.pos}, ${target.age} ani)</div>
-        <div class="meta">Club actual: <strong>${getTeamName(target)}</strong> • Scor KGX: <strong class="score">${targetScore.toFixed(1)}</strong> • Preț est.: <strong>${target.price ? Number(target.price).toFixed(1) + " M€" : "—"}</strong></div>
-      `;
-
-      const candidates = allPlayers
-        .filter(c =>
-          c.id !== target.id &&
-          c.pos === target.pos &&
-          getTeamName(c).toLowerCase() !== targetTeam &&
-          calcScore(c) > targetScore
-        )
-        .sort((a, b) => calcScore(b) - calcScore(a));
-
-      document.getElementById("altCount").textContent = `${candidates.length} opțiuni`;
-      const listEl = document.getElementById("replacementsList");
-
-      if (!candidates.length) {
-        listEl.innerHTML = `<div class="empty">Nu există în baza curentă un jucător pe postul <strong>${target.pos}</strong> de la altă echipă cu scor KGX mai mare. Adaugă mai multe ligi/pagini în scriptul de actualizare.</div>`;
+      if (updateTableHighlight) {
+        renderRoster();
         return;
       }
 
-      listEl.innerHTML = candidates.map(c => {
-        const cScore = calcScore(c);
-        const diff = (cScore - targetScore).toFixed(1);
-        const priceStr = c.price ? `${Number(c.price).toFixed(1)} M€` : "Preț neestimat";
+      const card = document.getElementById('selected-player-card');
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] text-cyan-400 font-semibold uppercase tracking-wider">
+              Jucător Selectat • Post ${target.pos}
+            </div>
+            <div class="text-lg font-bold text-white mt-0.5">${target.name}</div>
+            <div class="text-xs text-slate-400">${target.club || getTeamLabel(target)} • ${target.age || '-'} ani • ${target.mins || 0}'</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[11px] text-slate-400">Scor KGX</div>
+            <div class="text-2xl font-extrabold text-cyan-300">${Number(target.kgxScore || 0).toFixed(1)}</div>
+            <div class="text-xs text-slate-400">Cotă: ${Number(target.price || 0).toFixed(1)}M €</div>
+          </div>
+        </div>
+      `;
+
+      const targetTeam = getTeamLabel(target);
+      const samePosOtherClubs = allPlayers
+        .filter(p => p.id !== target.id)
+        .filter(p => getTeamLabel(p) !== targetTeam)
+        .filter(p => p.pos === target.pos)
+        .sort((a, b) => (b.kgxScore || 0) - (a.kgxScore || 0));
+
+      const strictlyBetter = samePosOtherClubs.filter(p => (p.kgxScore || 0) >= (target.kgxScore || 0));
+      const pool = (strictlyBetter.length > 0 ? strictlyBetter : samePosOtherClubs).slice(0, 5);
+
+      const listEl = document.getElementById('replacements-list');
+      if (pool.length === 0) {
+        listEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-400">
+            Nu există alți jucători pe postul <strong class="text-slate-200">${target.pos}</strong> la alte cluburi în baza curentă.
+            Adaugă mai multe echipe în <code>update_players.py</code> și rulează workflow-ul.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = pool.map((rep, idx) => {
+        const diff = Number((rep.kgxScore || 0) - (target.kgxScore || 0));
+        const diffText = `${diff >= 0 ? '+' : ''}${diff.toFixed(1)}`;
+        const badgeClass = diff >= 0
+          ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30'
+          : 'text-amber-300 bg-amber-500/10 border-amber-500/30';
+
         return `
-          <div class="replacement-item">
-            <div class="replacement-top">
-              <span>${c.name} (${c.age} ani)</span>
-              <span class="score">${cScore.toFixed(1)} KGX <span class="delta">(+${diff})</span></span>
-            </div>
-            <div class="replacement-sub">
-              <strong>Cumpără de la:</strong> ${getTeamName(c)} (${getLeagueName(c)}) • <strong>Preț est.:</strong> ${priceStr}
-            </div>
-            <div class="replacement-sub">
-              xG/90: ${c.xg ?? 0} • xA/90: ${c.xa ?? 0} • Pase prog.: ${c.progPass ?? 0} • Def.: ${c.def ?? 0}
+          <div class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 hover:border-cyan-500/50 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-500">#${idx + 1}</span>
+                  <span class="font-bold text-white">${rep.name}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-cyan-300">${rep.pos}</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">
+                  Club: <span class="text-slate-200 font-medium">${rep.club || getTeamLabel(rep)}</span> • ${rep.age || '-'} ani
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${badgeClass}">
+                  ${Number(rep.kgxScore || 0).toFixed(1)} (${diffText})
+                </span>
+                <div class="text-xs text-slate-400 mt-1">
+                  Cotă: <span class="text-white font-semibold">${Number(rep.price || 0).toFixed(1)}M €</span>
+                </div>
+              </div>
             </div>
           </div>
         `;
-      }).join("");
+      }).join('');
     }
 
-    async function init() {
-      try {
-        const res = await fetch(`players.json?t=${Date.now()}`);
-        const data = await res.json();
-        allPlayers = Array.isArray(data.players) ? data.players : [];
-        document.getElementById("updatedAt").textContent =
-          data.updatedAt ? `Actualizat: ${data.updatedAt}` : "Date încărcate";
-      } catch (err) {
-        document.getElementById("updatedAt").textContent = "Eroare la încărcarea players.json";
-      }
+    document.getElementById('club-select').addEventListener('change', e => {
+      selectedClub = e.target.value;
+      selectedPlayerId = null;
+      renderRoster();
+    });
 
-      renderTeams();
-      renderSquad();
-      if (allPlayers.length > 0) {
-        selectPlayer(allPlayers[0].id);
-      }
-    }
+    document.getElementById('search-input').addEventListener('input', e => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderRoster();
+    });
 
-    document.getElementById("teamSelect").addEventListener("change", renderSquad);
-    document.getElementById("posSelect").addEventListener("change", renderSquad);
-    document.getElementById("searchInput").addEventListener("input", renderSquad);
+    document.querySelectorAll('.pos-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pos-btn').forEach(b => {
+          b.className = 'pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+        });
+        btn.className = 'pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950';
+        selectedPos = btn.dataset.pos;
+        renderRoster();
+      });
+    });
 
-    init();
+    document.getElementById('reset-filters-btn').addEventListener('click', () => {
+      selectedClub = 'ALL';
+      selectedPos = 'ALL';
+      searchQuery = '';
+      selectedPlayerId = null;
+      document.getElementById('club-select').value = 'ALL';
+      document.getElementById('search-input').value = '';
+      document.querySelectorAll('.pos-btn').forEach(b => {
+        b.className = b.dataset.pos === 'ALL'
+          ? 'pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 text-slate-950'
+          : 'pos-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+      });
+      renderRoster();
+    });
+
+    loadPlayers();
   </script>
 </body>
 </html>
