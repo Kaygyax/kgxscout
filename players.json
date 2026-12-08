@@ -1,0 +1,53 @@
+{
+  "updatedAt": "2026-12-08T00:00:00Z",
+  "players": [
+    {
+      "id": 1,
+      "name": "Kendry Páez-M",
+      "club": "Independiente del Valle (Ecuador)",
+      "pos": "AM/W",
+      "age": 18,
+      "leagueFactor": 0.72,
+      "mins": 1640,
+      "xg": 0.28,
+      "xa": 0.34,
+      "progPass": 6.4,
+      "progCarry": 4.5,
+      "def": 2.9,
+      "duels": 54,
+      "price": 3.5
+    },
+    {
+      "id": 5,
+      "name": "Andrei Borza-R",
+      "club": "Rapid București (Liga 1 RO)",
+      "pos": "FB",
+      "age": 19,
+      "leagueFactor": 0.72,
+      "mins": 1950,
+      "xg": 0.08,
+      "xa": 0.19,
+      "progPass": 6.5,
+      "progCarry": 3.4,
+      "def": 5.1,
+      "duels": 58,
+      "price": 1.8
+    },
+    {
+      "id": 26,
+      "name": "Abdukodir Khusanov",
+      "club": "Energetik-BGU (Belarus)",
+      "pos": "CB",
+      "age": 19,
+      "leagueFactor": 0.64,
+      "mins": 1680,
+      "xg": 0.06,
+      "xa": 0.04,
+      "progPass": 6.7,
+      "progCarry": 2.8,
+      "def": 7.3,
+      "duels": 72,
+      "price": 0.9
+    }
+  ]
+}
