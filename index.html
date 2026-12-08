@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="ro" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KGXScout.com — Intelligence & Football Scouting Platform</title>
+    <meta name="description" content="Descoperă următorul talent de 100M€ înaintea tuturor. Platformă de analiză predictivă și scouting fotbalistic bazată pe modelul cantitativ KGXScout.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js pentru grafice radar de înaltă precizie -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        kgxscout: {
+                            navy: '#060913',
+                            surface: '#0d1323',
+                            card: '#11192e',
+                            border: '#1e293b',
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                            blue: '#0284c7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #060913;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Fundal cu grilă subtilă de tip radar/teren */
+        .bg-pitch-grid {
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(6, 182, 212, 0.14) 0%, transparent 55%),
+                linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 44px 44px, 44px 44px;
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #1e293b;
+            height: 6px;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #06b6d4, #10b981);
+            cursor: pointer;
+            border: 2px solid #060913;
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.55);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Scrollbar personalizat */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060913;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* Stiluri pentru printare raport scouting */
+        @media print {
+            body { background: #ffffff !important; color: #0f172a !important; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Toast Notification (fără alert()) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none no-print">
+        <div class="bg-slate-900/95 backdrop-blur-md border border-cyan-500/40 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="toast-msg" class="text-sm font-medium">Notificare sistem</span>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         1. NAVBAR STICKY CU SIGLA PROPRIE KGXSCOUT
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#060913]/85 backdrop-blur-xl no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+            
+            <!-- Custom High-Craft SVG Logo KGXScout -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="relative w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center">
+                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full drop-shadow-[0_0_12px_rgba(6,182,212,0.45)] group-hover:scale-105 transition-transform">
+                        <defs>
+                            <linearGradient id="kgxscoutGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#06B6D4"/>
+                                <stop offset="100%" stop-color="#10B981"/>
+                            </linearGradient>
+                            <linearGradient id="kgxscoutFill" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.22"/>
+                                <stop offset="100%" stop-color="#10B981" stop-opacity="0.06"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Scut / Diamant exterior -->
+                        <path d="M24 3L42 13.5V34.5L24 45L6 34.5V13.5L24 3Z" fill="url(#kgxscoutFill)" stroke="url(#kgxscoutGrad)" stroke-width="2.2"/>
+                        <!-- Cercuri radar interioare -->
+                        <circle cx="24" cy="24" r="11" stroke="#06B6D4" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="3 2"/>
+                        <circle cx="24" cy="24" r="5.5" stroke="#10B981" stroke-opacity="0.6" stroke-width="1.2"/>
+                        <!-- Axe de precizie -->
+                        <path d="M24 10V15M24 33V38M10 24H15M33 24H38" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round"/>
+                        <!-- Punct talent detectat (Gem Node) -->
+                        <circle cx="24" cy="24" r="2.6" fill="#10B981"/>
+                        <circle cx="31" cy="17" r="2.2" fill="#06B6D4"/>
+                        <path d="M24 24L31 17" stroke="url(#kgxscoutGrad)" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-white">
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">KGX</span>Scout
+                        </span>
+                        <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">.COM</span>
+                    </div>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-slate-400 hidden sm:block">Predictive Football Lab</span>
+                </div>
+            </a>
+
+            <!-- Link-uri Navigație Desktop -->
+            <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300">
+                <a href="#motor-scouting" class="hover:text-cyan-400 transition">Motor Scouting</a>
+                <a href="#metodologie" class="hover:text-cyan-400 transition">Metodologie</a>
+                <a href="#tarife" class="hover:text-cyan-400 transition">Tarife & Abonamente</a>
+                <button onclick="openModal('contactModal')" class="hover:text-cyan-400 transition cursor-pointer">Contact</button>
+            </nav>
+
+            <!-- Acțiuni Dreapta: Toggle Monedă, Watchlist & CTA -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <!-- Toggle Monedă EUR / GBP -->
+                <button onclick="toggleCurrency()" id="currency-btn" class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-xs font-mono text-slate-300 transition cursor-pointer" title="Schimbă moneda de evaluare">
+                    <span class="text-cyan-400 font-bold" id="currency-symbol">€</span>
+                    <span id="currency-code">EUR</span>
+                </button>
+
+                <!-- Buton Watchlist Salvat -->
+                <button onclick="toggleWatchlistOnly()" id="watchlist-nav-btn" class="relative px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-500/40 text-xs font-medium text-slate-300 flex items-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                    <span class="hidden md:inline">Shortlist</span>
+                    <span id="watchlist-badge" class="font-mono text-[11px] bg-amber-500/20 text-amber-300 px-1.5 rounded-full">0</span>
+                </button>
+
+                <!-- CTA Cont Pro / Demo -->
+                <button onclick="openPlanModal('Club / Agent Pro (49€/lună)')" class="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-display font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                    Cont Pro / Demo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. HERO SECTION — PREZENTARE COMERCIALĂ KGXSCOUT.COM
+    ====================================================================== -->
+    <section class="relative bg-pitch-grid border-b border-slate-800/70 pt-12 pb-14 sm:pt-16 sm:pb-20 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+
+            <!-- Headline Principal -->
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl tracking-tight text-white max-w-4xl mx-auto leading-[1.12]">
+                Descoperă următorul talent de 
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400">100M€</span> 
+                înaintea tuturor.
+            </h1>
+
+            <!-- Subheadline -->
+            <p class="mt-5 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                KGXScout transformă datele brute din campionatele emergente în decizii de transfer profitabile. Normalizăm statisticile pe 90 de minute, ajustăm dificultatea ligii și calculăm randamentul real al investiției.
+            </p>
+
+            <!-- Butoane Acțiune Hero -->
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                <a href="#motor-scouting" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-display font-bold text-sm sm:text-base shadow-xl shadow-cyan-500/20 flex items-center justify-center gap-2 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    Lansează Motorul Live
+                </a>
+                <a href="#tarife" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white border border-slate-700 font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition">
+                    Vezi Planurile Pro
+                </a>
+            </div>
+
+            <!-- Live KPI Strip -->
+            <div class="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+                <div class="bg-slate-900/70 backdrop-blur-sm border border-slate-800 rounded-2xl p-4 flex flex-col items-center">
+                    <span class="font-mono font-bold text-2xl sm:text-3xl text-white">45+</span>
+                    <span class="text-xs text-slate-400 mt-1">Ligi Globale Monitorizate</span>
+                </div>
+                <div class="bg-slate-900/70 backdrop-blur-sm border border-slate-800 rounded-2xl p-4 flex flex-col items-center">
+                    <span class="font-mono font-bold text-2xl sm:text-3xl text-cyan-400">12.400+</span>
+                    <span class="text-xs text-slate-400 mt-1">Jucători U23 Analizați / 90 min</span>
+                </div>
+                <div class="bg-slate-900/70 backdrop-blur-sm border border-slate-800 rounded-2xl p-4 flex flex-col items-center">
+                    <span class="font-mono font-bold text-2xl sm:text-3xl text-emerald-400">0.40 – 1.00</span>
+                    <span class="text-xs text-slate-400 mt-1">Coeficient Dinamic de Dificultate Ligă</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         3. MOTORUL INTERACTIV DE SCOUTING (CORE PRODUCT)
+    ====================================================================== -->
+    <section id="motor-scouting" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-6">
+        
+        <!-- Header Secțiune + Acțiuni Bază de Date -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-slate-800/80 no-print">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                    <h2 class="font-display font-bold text-xl sm:text-2xl text-white">KGXScout Live Scouting Terminal</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Ajustează ponderile tactice și filtrele pieței pentru a recalcula instant clasamentul oportunităților.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openModal('addModal')" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-md shadow-cyan-600/20">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Adaugă Jucător
+                </button>
+                <button onclick="openModal('importModal')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    Import CSV
+                </button>
+                <button onclick="exportShortlistCSV()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Export CSV
+                </button>
+                <button onclick="openPrintableReport()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Raport PDF / Print
+                </button>
+            </div>
+        </div>
+
+        <!-- Bară KPI Dinamică a Selecției Curente -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 no-print">
+            <div class="bg-[#0d1323] border border-slate-800 rounded-2xl p-4">
+                <span class="text-xs text-slate-400">Jucători Afișați / Bază Date</span>
+                <div class="mt-1 flex items-baseline gap-2">
+                    <span id="kpi-filtered" class="font-mono font-bold text-2xl text-white">0</span>
+                    <span id="kpi-total" class="font-mono text-xs text-slate-500">/ 26</span>
+                </div>
+            </div>
+            <div class="bg-[#0d1323] border border-slate-800 rounded-2xl p-4">
+                <span class="text-xs text-slate-400">Lider Value-for-Money</span>
+                <div class="mt-1 flex items-center justify-between gap-2">
+                    <span id="kpi-leader-name" class="font-bold text-sm sm:text-base text-cyan-400 truncate">-</span>
+                    <span id="kpi-leader-val" class="font-mono font-bold text-sm text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">0.0</span>
+                </div>
+            </div>
+            <div class="bg-[#0d1323] border border-slate-800 rounded-2xl p-4">
+                <span class="text-xs text-slate-400">Ținte „Diamant Subevaluat”</span>
+                <div class="mt-1 flex items-baseline gap-2">
+                    <span id="kpi-gems" class="font-mono font-bold text-2xl text-emerald-400">0</span>
+                    <span class="text-xs text-slate-500">randament ridicat</span>
+                </div>
+            </div>
+            <div class="bg-[#0d1323] border border-slate-800 rounded-2xl p-4">
+                <span class="text-xs text-slate-400">Cota Medie Selecție</span>
+                <div class="mt-1 flex items-baseline gap-1">
+                    <span id="kpi-avg-price" class="font-mono font-bold text-2xl text-white">0.0</span>
+                    <span class="font-mono text-xs text-slate-400" id="kpi-currency-label">M €</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panou Dublu: Filtre Piață (Stânga) + Preseturi & Ponderi Tactice (Dreapta) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 no-print">
+            
+            <!-- Filtre Avansate (5 col) -->
+            <div class="lg:col-span-5 bg-[#0d1323] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold">1. Filtre Piață & Anti-Capcană</h3>
+                        <button onclick="resetAllFilters()" class="text-xs text-cyan-400 hover:text-cyan-300 underline cursor-pointer">Resetează tot</button>
+                    </div>
+
+                    <!-- Filtru Posturi -->
+                    <div class="mb-4">
+                        <label class="block text-xs text-slate-400 mb-1.5">Postul pe teren</label>
+                        <div class="grid grid-cols-4 sm:grid-cols-7 gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                            <button type="button" onclick="setPosition('ALL')" id="btn-pos-ALL" class="pos-filter-btn py-1.5 text-[11px] font-bold rounded-lg bg-cyan-500 text-slate-950 transition cursor-pointer">TOATE</button>
+                            <button type="button" onclick="setPosition('GK')" id="btn-pos-GK" class="pos-filter-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">GK</button>
+                            <button type="button" onclick="setPosition('CB')" id="btn-pos-CB" class="pos-filter-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">CB</button>
+                            <button type="button" onclick="setPosition('FB')" id="btn-pos-FB" class="pos-filter-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">FB</button>
+                            <button type="button" onclick="setPosition('DM/CM')" id="btn-pos-DM/CM" class="pos-filter-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">CM</button>
+                            <button type="button" onclick="setPosition('AM/W')" id="btn-pos-AM/W" class="pos-filter-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">AM/W</button>
+                            <button type="button" onclick="setPosition('ST')" id="btn-pos-ST" class="pos-filter-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-white transition cursor-pointer">ST</button>
+                        </div>
+                    </div>
+
+                    <!-- Slidere Vârstă, Buget, Minute -->
+                    <div class="space-y-3.5">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-400">Vârstă Maximă</span>
+                                <span class="font-mono font-bold text-cyan-400"><span id="lbl-max-age">23</span> ani</span>
+                            </div>
+                            <input type="range" id="filter-age" min="16" max="24" value="23" class="w-full" oninput="runScoutingEngine()">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-400">Valoare Piață Maximă</span>
+                                <span class="font-mono font-bold text-emerald-400"><span id="lbl-max-price">12.0</span>M <span class="curr-sym">€</span></span>
+                            </div>
+                            <input type="range" id="filter-price" min="0.5" max="30" step="0.5" value="12" class="w-full" oninput="runScoutingEngine()">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-400">Minute Minime Jucate (Fiabilitate)</span>
+                                <span class="font-mono font-bold text-amber-400"><span id="lbl-min-mins">700</span> min</span>
+                            </div>
+                            <input type="range" id="filter-mins" min="0" max="2500" step="100" value="700" class="w-full" oninput="runScoutingEngine()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Căutare + Tier Ligă -->
+                <div class="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" id="filter-search" placeholder="Caută nume, club, țară..." oninput="runScoutingEngine()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                    <select id="filter-tier" onchange="runScoutingEngine()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-cyan-500">
+                        <option value="ALL">Toate Nivelurile de Ligă</option>
+                        <option value="EMERGING">Piețe Emergente (Coef &lt; 0.76)</option>
+                        <option value="MID">Ligi Europene Medii (0.76 - 0.85)</option>
+                        <option value="TOP">Top Ligi / Echivalente (&gt; 0.85)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Ponderi Tactice & Preseturi (7 col) -->
+            <div class="lg:col-span-7 bg-[#0d1323] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-slate-300 font-semibold">2. Profil Tactic & Ponderi Algoritm</h3>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button onclick="applyTacticalPreset('KGXScout')" class="preset-btn text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/25 transition cursor-pointer">Possession & Press Engine</button>
+                            <button onclick="applyTacticalPreset('box2box')" class="preset-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer">Box-to-Box Engine</button>
+                            <button onclick="applyTacticalPreset('wonderkid')" class="preset-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-emerald-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer">Wonderkid Value Hunter</button>
+                            <button onclick="applyTacticalPreset('finisher')" class="preset-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer">Clinical Finisher</button>
+                            <button onclick="applyTacticalPreset('bpd')" class="preset-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer">Ball-Playing Defender</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Progresie (Pase + Conduceri progresive) -->
+                        <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-medium text-slate-200">Progresia Mingii (Pase + Carries/90)</span>
+                                <span class="font-mono font-bold text-cyan-400" id="w-lbl-prog">35%</span>
+                            </div>
+                            <input type="range" id="weight-prog" min="0" max="100" value="35" class="w-full" oninput="runScoutingEngine()">
+                            <p class="text-[11px] text-slate-500 mt-1">Sparge liniile de presing prin pasă sau dribling.</p>
+                        </div>
+
+                        <!-- Defensivă & Dueluri -->
+                        <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-medium text-slate-200">Intensitate Defensivă & Dueluri %</span>
+                                <span class="font-mono font-bold text-blue-400" id="w-lbl-def">30%</span>
+                            </div>
+                            <input type="range" id="weight-def" min="0" max="100" value="30" class="w-full" oninput="runScoutingEngine()">
+                            <p class="text-[11px] text-slate-500 mt-1">Deposedări, intercepții și procentaj dueluri câștigate.</p>
+                        </div>
+
+                        <!-- Pericol Ofensiv (xG + xA) -->
+                        <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-medium text-slate-200">Impact Ofensiv (xG + xA / 90)</span>
+                                <span class="font-mono font-bold text-emerald-400" id="w-lbl-att">35%</span>
+                            </div>
+                            <input type="range" id="weight-att" min="0" max="100" value="35" class="w-full" oninput="runScoutingEngine()">
+                            <p class="text-[11px] text-slate-500 mt-1">Calitatea ocaziilor create și finalizate pe 90 min.</p>
+                        </div>
+
+                        <!-- Multiplicator Curba de Vârstă -->
+                        <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-medium text-slate-200">Curba de Potențial Vârstă (U23)</span>
+                                <span class="font-mono font-bold text-purple-400" id="w-lbl-age">1.6x</span>
+                            </div>
+                            <input type="range" id="weight-age" min="0" max="3" step="0.2" value="1.6" class="w-full" oninput="runScoutingEngine()">
+                            <p class="text-[11px] text-slate-500 mt-1">Prioritizează jucătorii de 17–20 ani cu marjă mare de creștere.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="text-slate-400">
+                        Formula KGXScout: <code class="font-mono text-[11px] text-cyan-300 bg-slate-950 px-2 py-0.5 rounded border border-slate-800">KGXScoutIndex = (PerfPost × CoefLigă) + PotențialVârstă</code>
+                    </div>
+                    <button onclick="resetDatabase()" class="text-xs text-slate-400 hover:text-white underline cursor-pointer">Restabilește baza de date (26 jucători)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bară Flotantă Comparație Jucători (apare când sunt selectați 2 sau 3 jucători) -->
+        <div id="compare-bar" class="bg-gradient-to-r from-slate-900 via-[#0f1c34] to-slate-900 border border-cyan-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xl shadow-cyan-950/30 no-print">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-mono font-bold text-sm" id="compare-count">2</div>
+                <div>
+                    <p class="text-xs sm:text-sm font-bold text-white">Comparație Multi-Jucător Activă (<span id="compare-names" class="text-cyan-400">...</span>)</p>
+                    <p class="text-[11px] text-slate-400">Poți selecta până la 3 jucători din tabel pentru analiza radar comparativă.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button onclick="clearComparison()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 transition cursor-pointer">Golește</button>
+                <button onclick="openCompareModal()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-display font-bold text-xs shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+                    Deschide Radar Comparativ →
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabelul Principal de Scouting -->
+        <div class="bg-[#0d1323] border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-950 text-[11px] font-mono uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                            <th class="py-3.5 px-3 text-center w-10 no-print" title="Adaugă la Shortlist">★</th>
+                            <th class="py-3.5 px-2 text-center w-12 no-print" title="Compară până la 3 jucători">VS</th>
+                            <th class="py-3.5 px-3 cursor-pointer hover:text-white" onclick="sortTable('name')">Jucător / Club & Ligă</th>
+                            <th class="py-3.5 px-2 cursor-pointer hover:text-white text-center" onclick="sortTable('pos')">Post</th>
+                            <th class="py-3.5 px-2 cursor-pointer hover:text-white text-center" onclick="sortTable('age')">Vârstă</th>
+                            <th class="py-3.5 px-2 cursor-pointer hover:text-white text-center" onclick="sortTable('leagueFactor')" title="Coeficient dificultate competiție">Coef. Ligă</th>
+                            <th class="py-3.5 px-2 cursor-pointer hover:text-white text-right hidden xl:table-cell" onclick="sortTable('xgXa')">xG+xA/90</th>
+                            <th class="py-3.5 px-2 cursor-pointer hover:text-white text-right hidden xl:table-cell" onclick="sortTable('progTotal')">Prog/90</th>
+                            <th class="py-3.5 px-2 cursor-pointer hover:text-white text-right" onclick="sortTable('kgxscoutIndex')">KGXScout Index</th>
+                            <th class="py-3.5 px-2 cursor-pointer hover:text-white text-right" onclick="sortTable('price')">Cotă Piață</th>
+                            <th class="py-3.5 px-3 cursor-pointer hover:text-cyan-400 text-right text-cyan-400" onclick="sortTable('valueScore')">Value Score ↓</th>
+                            <th class="py-3.5 px-3">Verdict Algoritm</th>
+                            <th class="py-3.5 px-2 text-center no-print"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="scouting-tbody" class="divide-y divide-slate-800/60 text-sm">
+                        <!-- Populat dinamic via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Empty State -->
+            <div id="table-empty" class="hidden p-12 text-center">
+                <p class="text-slate-400 text-sm">Niciun jucător nu corespunde filtrelor curente.</p>
+                <button onclick="resetAllFilters()" class="mt-3 px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold cursor-pointer">Resetează Filtrele</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         4. METODOLOGIE — CEI 4 PILONI AI ALGORITMULUI
+    ====================================================================== -->
+    <section id="metodologie" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-slate-800/70 no-print">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+            <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Știința din spatele transferurilor</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-white mt-2">Cum funcționează modelul KGXScout</h2>
+            <p class="text-sm text-slate-400 mt-2">Eliminăm subiectivismul și zgomotul statistic printr-un proces în 4 etape folosit de departamentele moderne de data-scouting.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            <!-- Pilon 1 -->
+            <div class="bg-[#0d1323] border border-slate-800 rounded-2xl p-6 hover:border-cyan-500/40 transition">
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-mono font-bold mb-4">01</div>
+                <h3 class="font-display font-bold text-base text-white">Normalizare pe 90 min</h3>
+                <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                    Comparăm jucătorii strict pe postul lor (GK, CB, FB, CM, AM/W, ST) raportând toate acțiunile la 90 de minute jucate și aplicând un filtru de fiabilitate pentru eșantioanele mici.
+                </p>
+            </div>
+
+            <!-- Pilon 2 -->
+            <div class="bg-[#0d1323] border border-slate-800 rounded-2xl p-6 hover:border-emerald-500/40 transition">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-mono font-bold mb-4">02</div>
+                <h3 class="font-display font-bold text-base text-white">Coeficientul Dificultății Ligii</h3>
+                <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                    Un jucător care domină în Liga 1, Ecuador sau liga secundă belgiană are cifre ajustate printr-un multiplicator (0.40–1.00) ce estimează transpunerea în campionatele de top.
+                </p>
+            </div>
+
+            <!-- Pilon 3 -->
+            <div class="bg-[#0d1323] border border-slate-800 rounded-2xl p-6 hover:border-blue-500/40 transition">
+                <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 font-mono font-bold mb-4">03</div>
+                <h3 class="font-display font-bold text-base text-white">Curba de Potențial pe Vârstă</h3>
+                <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                    Tinerii de 17–20 de ani cu volume mari de progresie și dueluri câștigate primesc un bonus exponențial de dezvoltare, reflectând valoarea lor viitoare de revânzare.
+                </p>
+            </div>
+
+            <!-- Pilon 4 -->
+            <div class="bg-[#0d1323] border border-slate-800 rounded-2xl p-6 hover:border-purple-500/40 transition">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 font-mono font-bold mb-4">04</div>
+                <h3 class="font-display font-bold text-base text-white">Raportul Valoare / Cost</h3>
+                <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                    Scorul final <span class="text-cyan-400 font-mono">Value Score</span> împarte calitatea ajustată la cota actuală de piață, scoțând la suprafață oportunitățile ignorate de cluburile mari.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         5. PLANURI SAAS & MONETIZARE (PRICING TIERS)
+    ====================================================================== -->
+    <section id="tarife" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-slate-800/70 no-print">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">Planuri Comerciale KGXScout.com</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-white mt-2">Investește inteligent în recrutare</h2>
+            <p class="text-sm text-slate-400 mt-2">Un singur transfer reușit acoperă abonamentul pe următorii 50 de ani. Alege planul potrivit activității tale.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            
+            <!-- Tier 1: Starter Gratuit -->
+            <div class="bg-[#0d1323] border border-slate-800 rounded-3xl p-7 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-slate-400">Starter</span>
+                    <h3 class="font-display font-bold text-xl text-white mt-1">Explorer Gratuit</h3>
+                    <div class="mt-4 flex items-baseline gap-1">
+                        <span class="font-display font-extrabold text-4xl text-white">0€</span>
+                        <span class="text-xs text-slate-400">/ lună</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">Ideal pentru pasionați de analitică, jurnaliști sportivi și scouteri aflați la început.</p>
+
+                    <ul class="mt-6 space-y-3 text-xs text-slate-300">
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Acces la baza publică de jucători U23</li>
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Calcul automat KGXScout Index & Value Score</li>
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Comparație Radar pentru 2 jucători</li>
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Adăugare manuală jucători în sesiune</li>
+                        <li class="flex items-center gap-2.5 text-slate-500"><span>✕</span> Export rapoarte PDF personalizate</li>
+                    </ul>
+                </div>
+
+                <button onclick="openPlanModal('Starter Gratuit (0€/lună)')" class="mt-8 w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+                    Creează Cont Gratuit
+                </button>
+            </div>
+
+            <!-- Tier 2: Club / Agent Pro (Popular) -->
+            <div class="relative bg-gradient-to-b from-[#111e36] to-[#0d1323] border-2 border-cyan-500 rounded-3xl p-7 flex flex-col justify-between shadow-2xl shadow-cyan-500/15">
+                <div class="absolute -top-3.5 right-6 px-3 py-1 rounded-full bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-mono font-bold text-[10px] uppercase tracking-wider">
+                    Cel mai ales
+                </div>
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Profesional</span>
+                    <h3 class="font-display font-bold text-xl text-white mt-1">Club / Agent Pro</h3>
+                    <div class="mt-4 flex items-baseline gap-1">
+                        <span class="font-display font-extrabold text-4xl text-white">49€</span>
+                        <span class="text-xs text-slate-400">/ lună</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-3">Conceput pentru agenți FIFA, impresari și departamente de scouting din ligile 1 și 2.</p>
+
+                    <ul class="mt-6 space-y-3 text-xs text-slate-200">
+                        <li class="flex items-center gap-2.5"><span class="text-cyan-400">✓</span> <strong>45+ Ligi Globale</strong> actualizate săptămânal</li>
+                        <li class="flex items-center gap-2.5"><span class="text-cyan-400">✓</span> Import nelimitat din Wyscout / Instat / CSV</li>
+                        <li class="flex items-center gap-2.5"><span class="text-cyan-400">✓</span> Comparație Radar simultană (3 jucători)</li>
+                        <li class="flex items-center gap-2.5"><span class="text-cyan-400">✓</span> Export Rapoarte PDF cu sigla agenției tale</li>
+                        <li class="flex items-center gap-2.5"><span class="text-cyan-400">✓</span> Alerte automate pentru jucători subevaluați</li>
+                    </ul>
+                </div>
+
+                <button onclick="openPlanModal('Club / Agent Pro (49€/lună)')" class="mt-8 w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-display font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/25 transition cursor-pointer">
+                    Începe Perioada de Probă (14 zile)
+                </button>
+            </div>
+
+            <!-- Tier 3: Enterprise / Academie -->
+            <div class="bg-[#0d1323] border border-slate-800 rounded-3xl p-7 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Enterprise</span>
+                    <h3 class="font-display font-bold text-xl text-white mt-1">Club / Academie Elite</h3>
+                    <div class="mt-4 flex items-baseline gap-1">
+                        <span class="font-display font-extrabold text-4xl text-white">199€</span>
+                        <span class="text-xs text-slate-400">/ lună</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-3">Soluție completă multi-utilizator pentru cluburi profesioniste, federații și fonduri de investiții.</p>
+
+                    <ul class="mt-6 space-y-3 text-xs text-slate-300">
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Până la 15 conturi pentru staff & scouteri</li>
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Calibrare algoritm pe filozofia clubului</li>
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Acces API JSON & integrare CRM intern</li>
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Suport dedicat & consultanță data-scouting</li>
+                        <li class="flex items-center gap-2.5"><span class="text-emerald-400">✓</span> Bază de date istorică 5 sezoane</li>
+                    </ul>
+                </div>
+
+                <button onclick="openPlanModal('Enterprise / Academie (199€/lună)')" class="mt-8 w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer">
+                    Solicită Demo Personalizat
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         6. FOOTER PROFESIONAL KGXSCOUT.COM + NEWSLETTER & LINK-URI LEGALE
+    ====================================================================== -->
+    <footer class="border-t border-slate-800/80 bg-[#04070f] pt-12 pb-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-slate-800/80">
+                
+                <!-- Brand Column (5 col) -->
+                <div class="lg:col-span-5 space-y-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center text-slate-950 font-display font-extrabold text-base">KGX</div>
+                        <span class="font-display font-extrabold text-xl text-white">KGXScout<span class="text-cyan-400">.com</span></span>
+                    </div>
+                    <p class="text-xs text-slate-400 max-w-sm leading-relaxed">
+                        Platformă de analiză cantitativă și scouting predictiv pentru fotbalul modern. Identificăm eficiența ascunsă în campionatele globale înainte ca piața să reacționeze.
+                    </p>
+                    <p class="text-xs font-mono text-slate-500">contact@kgxscout.com • București / Londra</p>
+                </div>
+
+                <!-- Links Column (3 col) -->
+                <div class="lg:col-span-3 space-y-2.5 text-xs">
+                    <h4 class="font-display font-bold text-white uppercase tracking-wider">Platformă & Legal</h4>
+                    <ul class="space-y-2 text-slate-400">
+                        <li><a href="#motor-scouting" class="hover:text-cyan-400 transition">Motor Scouting Live</a></li>
+                        <li><a href="#metodologie" class="hover:text-cyan-400 transition">Metodologie & Coeficienți</a></li>
+                        <li><a href="#tarife" class="hover:text-cyan-400 transition">Planuri & Abonamente</a></li>
+                        <li><button onclick="openModal('termsModal')" class="hover:text-cyan-400 transition cursor-pointer">Termeni și Condiții</button></li>
+                        <li><button onclick="openModal('privacyModal')" class="hover:text-cyan-400 transition cursor-pointer">Politica de Confidențialitate (GDPR)</button></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter Column (4 col) -->
+                <div class="lg:col-span-4 space-y-3">
+                    <h4 class="font-display font-bold text-xs text-white uppercase tracking-wider">Raportul Săptămânal „Hidden Gems”</h4>
+                    <p class="text-xs text-slate-400">Primește în fiecare luni top 5 jucători U21 descoperiți de algoritmul KGXScout în ligile emergente.</p>
+                    <form onsubmit="handleNewsletter(event)" class="flex gap-2">
+                        <input type="email" id="newsletter-email" required placeholder="adresa@clubul-tau.ro" class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs transition cursor-pointer">Abonează-te</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
+                <p>© 2026 KGXScout.com — Toate drepturile rezervate. Football Data Analytics SaaS.</p>
+                <div class="flex items-center gap-4">
+                    <button onclick="openModal('contactModal')" class="hover:text-slate-300 cursor-pointer">Parteneriate & Media</button>
+                    <span>•</span>
+                    <button onclick="openPlanModal('Demo & Suport')" class="hover:text-slate-300 cursor-pointer">Solicită Acces API</button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODALE INTERACTIVE (COMPARAȚIE RADAR, ADĂUGARE, IMPORT, PLANURI, LEGAL)
+    ====================================================================== -->
+
+    <!-- MODAL 1: Comparație Radar Multi-Jucător (până la 3 jucători) -->
+    <div id="compareModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-[#0d1323] border border-slate-700 rounded-3xl max-w-4xl w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+                <div>
+                    <h3 class="font-display font-bold text-lg sm:text-xl text-white">Analiză Comparativă Radar (Percentile Post 0–100)</h3>
+                    <p class="text-xs text-slate-400">Comparație directă ajustată la nivelul campionatului și poziția în teren</p>
+                </div>
+                <button onclick="closeModal('compareModal')" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5 items-center">
+                <!-- Grafic Radar -->
+                <div class="lg:col-span-7 bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
+                    <div class="relative w-full aspect-square max-h-[360px] mx-auto">
+                        <canvas id="modalRadarCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Carduri Detalii Jucători Comparați -->
+                <div class="lg:col-span-5 space-y-3" id="compare-cards-container">
+                    <!-- Populat dinamic -->
+                </div>
+            </div>
+
+            <div id="compare-verdict-box" class="mt-5 bg-slate-950 border border-cyan-500/30 rounded-2xl p-4 text-xs text-slate-300 leading-relaxed">
+                <!-- Concluzie automată -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Adaugă Jucător Nou -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-[#0d1323] border border-slate-700 rounded-3xl max-w-xl w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h3 class="font-display font-bold text-lg text-white">Adaugă Jucător în Baza KGXScout</h3>
+                <button onclick="closeModal('addModal')" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="handleAddPlayer(event)" class="mt-4 space-y-3.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Nume Complet *</label>
+                        <input type="text" id="add-name" required placeholder="Ex: Andrei Borza" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Club & Ligă / Țară *</label>
+                        <input type="text" id="add-club" required placeholder="Ex: Rapid București (Liga 1 RO)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Post *</label>
+                        <select id="add-pos" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                            <option value="GK">GK (Portar)</option>
+                            <option value="CB">CB (Fundaș Central)</option>
+                            <option value="FB">FB (Fundaș Lateral)</option>
+                            <option value="DM/CM" selected>DM/CM (Mijlocaș)</option>
+                            <option value="AM/W">AM/W (Extremă/10)</option>
+                            <option value="ST">ST (Atacant)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Vârstă *</label>
+                        <input type="number" id="add-age" required min="15" max="35" value="20" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Cotă Piață (€M) *</label>
+                        <input type="number" id="add-price" required min="0.1" max="150" step="0.1" value="2.0" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Coeficient Ligă (0.40 - 1.00)</label>
+                        <input type="number" id="add-factor" required min="0.40" max="1.00" step="0.01" value="0.72" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Minute Jucate în Sezon</label>
+                        <input type="number" id="add-mins" required min="0" max="5000" value="1520" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-800">
+                    <p class="font-semibold text-cyan-400 mb-2">Metrici per 90 minute</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-slate-400 mb-1">xG / 90 (sau PSxG-GA pt GK)</label>
+                            <input type="number" id="add-xg" required step="0.01" value="0.18" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">xA / 90</label>
+                            <input type="number" id="add-xa" required step="0.01" value="0.21" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Pase Progresive / 90</label>
+                            <input type="number" id="add-prog-pass" required step="0.1" value="6.4" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Conduceri Prog. / 90</label>
+                            <input type="number" id="add-prog-carry" required step="0.1" value="2.8" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Deposedări + Int / 90</label>
+                            <input type="number" id="add-def" required step="0.1" value="4.6" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Dueluri Câștigate (%)</label>
+                            <input type="number" id="add-duels" required min="10" max="100" step="1" value="58" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeModal('addModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 cursor-pointer">Anulează</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold cursor-pointer">Adaugă în Radar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Import CSV în Masă -->
+    <div id="importModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-[#0d1323] border border-slate-700 rounded-3xl max-w-xl w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h3 class="font-display font-bold text-lg text-white">Import Date CSV în Masă</h3>
+                <button onclick="closeModal('importModal')" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <div class="mt-4 space-y-3 text-xs">
+                <p class="text-slate-400">Format coloane CSV (separate prin virgulă):</p>
+                <code class="block bg-slate-950 p-2.5 rounded-xl text-cyan-300 font-mono text-[11px] overflow-x-auto">
+                    Nume, ClubLiga, Post, Varsta, CoefLiga, Minute, xG, xA, ProgPass, ProgCarry, TacklesInt, DuelsPct, PretMil
+                </code>
+                <textarea id="csv-input" rows="5" placeholder="Matei Ilie, CFR Cluj (Liga 1 RO), CB, 21, 0.72, 1890, 0.08, 0.04, 5.9, 1.8, 5.4, 67, 2.2" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white font-mono"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <label class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer">
+                        Încarcă fișier .CSV
+                        <input type="file" accept=".csv,.txt" class="hidden" onchange="loadCSVFile(event)">
+                    </label>
+                    <div class="flex gap-2">
+                        <button onclick="closeModal('importModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 cursor-pointer">Închide</button>
+                        <button onclick="processCSVImport()" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold cursor-pointer">Importă Jucătorii</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Activare Plan / Captare Lead-uri SaaS -->
+    <div id="planModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-[#0d1323] border border-cyan-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div>
+                    <span class="text-[10px] font-mono uppercase text-cyan-400">Activare Cont KGXScout.com</span>
+                    <h3 id="selected-plan-title" class="font-display font-bold text-lg text-white">Club / Agent Pro</h3>
+                </div>
+                <button onclick="closeModal('planModal')" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="handleLeadSubmit(event)" class="mt-4 space-y-3.5 text-xs">
+                <p class="text-slate-400">Completează datele de mai jos pentru activarea contului sau programarea unui demo live cu echipa noastră.</p>
+                <div>
+                    <label class="block text-slate-300 mb-1">Numele tău *</label>
+                    <input type="text" id="lead-name" required placeholder="Ex: Alexandru Ionescu" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1">Email Profesional *</label>
+                    <input type="email" id="lead-email" required placeholder="alex@agentie-fotbal.ro" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1">Rol / Organizație</label>
+                    <select id="lead-role" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-white">
+                        <option>Agent FIFA / Impresar</option>
+                        <option>Club de Fotbal / Scouter</option>
+                        <option>Academie de Juniori</option>
+                        <option>Analist Sportiv / Media</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-display font-bold text-sm shadow-lg cursor-pointer">
+                    Trimite Solicitarea
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: Termeni și Condiții -->
+    <div id="termsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-[#0d1323] border border-slate-700 rounded-3xl max-w-2xl w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto text-xs text-slate-300 space-y-3">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h3 class="font-display font-bold text-lg text-white">Termeni și Condiții — KGXScout.com</h3>
+                <button onclick="closeModal('termsModal')" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <p><strong>1. Scopul Platformei:</strong> KGXScout.com oferă instrumente statistice și modele matematice de evaluare a performanței sportive în scop informativ și de suport decizional pentru cluburi, agenți și analiști.</p>
+            <p><strong>2. Proprietate Intelectuală:</strong> Algoritmii de calcul (KGXScout Index, Value Score), designul interfeței, sigla KGXScout și structura rapoartelor sunt protejate de legislația privind drepturile de autor.</p>
+            <p><strong>3. Limitarea Răspunderii:</strong> Deciziile de transfer, negociere sau semnare a contractelor sportive aparțin exclusiv utilizatorilor. Indicatorii statistici nu garantează performanța viitoare a unui sportiv.</p>
+            <p><strong>4. Abonamente SaaS:</strong> Planurile plătite se facturează lunar sau anual și pot fi anulate oricând înainte de următoarea perioadă de facturare.</p>
+        </div>
+    </div>
+
+    <!-- MODAL 6: Politica de Confidențialitate (GDPR) -->
+    <div id="privacyModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-[#0d1323] border border-slate-700 rounded-3xl max-w-2xl w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto text-xs text-slate-300 space-y-3">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h3 class="font-display font-bold text-lg text-white">Politica de Confidențialitate (GDPR)</h3>
+                <button onclick="closeModal('privacyModal')" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <p><strong>1. Date Colectate:</strong> Colectăm exclusiv datele furnizate voluntar prin formularele de contact, abonare la newsletter sau solicitare cont Pro (nume, adresă de email, organizație).</p>
+            <p><strong>2. Stocare Locală:</strong> Listele de jucători adăugate manual și preferințele tale de filtrare sunt salvate local în browserul tău (LocalStorage) pentru o experiență rapidă și privată.</p>
+            <p><strong>3. Drepturile Utilizatorului:</strong> Conform Regulamentului UE 2016/679 (GDPR), ai dreptul de acces, rectificare și ștergere a datelor printr-o simplă solicitare la <strong>privacy@kgxscout.com</strong>.</p>
+        </div>
+    </div>
+
+    <!-- MODAL 7: Contact & Parteneriate -->
+    <div id="contactModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-[#0d1323] border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h3 class="font-display font-bold text-lg text-white">Contact & Parteneriate KGXScout.com</h3>
+                <button onclick="closeModal('contactModal')" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+            </div>
+            <form onsubmit="handleContactSubmit(event)" class="mt-4 space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-300 mb-1">Nume / Companie *</label>
+                    <input type="text" required placeholder="Numele tău" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1">Email *</label>
+                    <input type="email" required placeholder="email@domeniu.com" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1">Mesaj *</label>
+                    <textarea rows="3" required placeholder="Spune-ne cum putem colabora..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold cursor-pointer">Trimite Mesajul</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT — BAZA DE DATE (26 JUCĂTORI), ALGORITM, RADAR & PERSISTENȚĂ
+    ====================================================================== -->
+    <script>
+        // 1. BAZA DE DATE BOGATĂ (26 JUCĂTORI U23 DIN PIEȚE GLOBALE)
+        const INITIAL_PLAYERS = [
+            { id: 1, name: "Kendry Páez-M", club: "Independiente del Valle (Ecuador)", pos: "AM/W", age: 18, leagueFactor: 0.72, mins: 1640, xg: 0.28, xa: 0.34, progPass: 6.4, progCarry: 4.5, def: 2.9, duels: 54, price: 3.5 },
+            { id: 2, name: "Carlos Baleba-N", club: "Lille B / Ligue 2 (Franța)", pos: "DM/CM", age: 19, leagueFactor: 0.74, mins: 1490, xg: 0.09, xa: 0.14, progPass: 7.2, progCarry: 3.8, def: 6.9, duels: 64, price: 2.8 },
+            { id: 3, name: "Yankuba Minteh-S", club: "Odense BK (Danemarca)", pos: "AM/W", age: 19, leagueFactor: 0.77, mins: 1380, xg: 0.39, xa: 0.29, progPass: 3.8, progCarry: 5.6, def: 2.6, duels: 52, price: 3.2 },
+            { id: 4, name: "Valentín Barco-L", club: "Boca Juniors (Argentina)", pos: "FB", age: 19, leagueFactor: 0.78, mins: 1820, xg: 0.11, xa: 0.27, progPass: 7.8, progCarry: 4.2, def: 5.3, duels: 59, price: 4.2 },
+            { id: 5, name: "Andrei Borza-R", club: "Rapid București (Liga 1 RO)", pos: "FB", age: 19, leagueFactor: 0.72, mins: 1950, xg: 0.08, xa: 0.19, progPass: 6.5, progCarry: 3.4, def: 5.1, duels: 58, price: 1.8 },
+            { id: 6, name: "Luka Vušković", club: "Hajduk Split (Croația)", pos: "CB", age: 18, leagueFactor: 0.75, mins: 1710, xg: 0.14, xa: 0.05, progPass: 6.1, progCarry: 2.1, def: 6.4, duels: 71, price: 3.8 },
+            { id: 7, name: "Sverre Nypan", club: "Rosenborg BK (Norvegia)", pos: "DM/CM", age: 18, leagueFactor: 0.75, mins: 1690, xg: 0.24, xa: 0.26, progPass: 7.5, progCarry: 3.6, def: 4.7, duels: 57, price: 2.9 },
+            { id: 8, name: "Kaoru Mitoma-J", club: "Kawasaki Frontale (J1 Japonia)", pos: "AM/W", age: 21, leagueFactor: 0.77, mins: 2180, xg: 0.36, xa: 0.31, progPass: 4.9, progCarry: 6.2, def: 2.8, duels: 56, price: 2.7 },
+            { id: 9, name: "Lucas Bergvall-S", club: "Djurgårdens IF (Suedia)", pos: "DM/CM", age: 18, leagueFactor: 0.76, mins: 1760, xg: 0.16, xa: 0.24, progPass: 8.1, progCarry: 4.1, def: 4.9, duels: 60, price: 3.6 },
+            { id: 10, name: "Bart Verbruggen-N", club: "RSC Anderlecht (Belgia)", pos: "GK", age: 20, leagueFactor: 0.83, mins: 2340, xg: 0.26, xa: 0.04, progPass: 5.8, progCarry: 0.9, def: 1.4, duels: 78, price: 4.5 },
+            { id: 11, name: "Ștefan Târnovanu-M", club: "FCSB (Liga 1 RO)", pos: "GK", age: 22, leagueFactor: 0.72, mins: 2520, xg: 0.22, xa: 0.02, progPass: 4.6, progCarry: 0.6, def: 1.2, duels: 75, price: 2.1 },
+            { id: 12, name: "Ousmane Diomande", club: "FC Midtjylland (Danemarca)", pos: "CB", age: 19, leagueFactor: 0.77, mins: 1580, xg: 0.07, xa: 0.06, progPass: 7.4, progCarry: 2.9, def: 6.8, duels: 69, price: 3.4 },
+            { id: 13, name: "George Ilenikhena", club: "Amiens SC (Ligue 2 Franța)", pos: "ST", age: 18, leagueFactor: 0.73, mins: 1420, xg: 0.56, xa: 0.14, progPass: 2.4, progCarry: 3.1, def: 1.8, duels: 53, price: 2.6 },
+            { id: 14, name: "Mateusz Łęgowski", club: "Pogoń Szczecin (Polonia)", pos: "DM/CM", age: 20, leagueFactor: 0.74, mins: 1910, xg: 0.12, xa: 0.18, progPass: 7.6, progCarry: 3.2, def: 6.1, duels: 62, price: 2.0 },
+            { id: 15, name: "Yáser Asprilla", club: "Envigado FC (Columbia)", pos: "AM/W", age: 19, leagueFactor: 0.71, mins: 1540, xg: 0.27, xa: 0.33, progPass: 6.2, progCarry: 4.8, def: 3.1, duels: 55, price: 2.4 },
+            { id: 16, name: "Facundo Buonanotte", club: "Rosario Central (Argentina)", pos: "AM/W", age: 18, leagueFactor: 0.78, mins: 1610, xg: 0.25, xa: 0.28, progPass: 5.9, progCarry: 4.3, def: 3.4, duels: 53, price: 3.9 },
+            { id: 17, name: "Milos Kerkez-H", club: "AZ Alkmaar (Olanda)", pos: "FB", age: 19, leagueFactor: 0.82, mins: 2290, xg: 0.12, xa: 0.22, progPass: 6.3, progCarry: 4.4, def: 5.6, duels: 61, price: 5.5 },
+            { id: 18, name: "Louis Munteanu-F", club: "Farul Constanța (Liga 1 RO)", pos: "ST", age: 21, leagueFactor: 0.72, mins: 2040, xg: 0.51, xa: 0.19, progPass: 3.1, progCarry: 2.9, def: 1.9, duels: 51, price: 2.2 },
+            { id: 19, name: "Arthur Vermeeren", club: "Royal Antwerp (Belgia)", pos: "DM/CM", age: 19, leagueFactor: 0.84, mins: 2430, xg: 0.11, xa: 0.21, progPass: 8.6, progCarry: 3.5, def: 6.3, duels: 61, price: 11.0 },
+            { id: 20, name: "Karim Konaté", club: "FC Liefering (Austria D2)", pos: "ST", age: 19, leagueFactor: 0.69, mins: 1480, xg: 0.64, xa: 0.16, progPass: 2.6, progCarry: 3.4, def: 2.1, duels: 54, price: 2.5 },
+            { id: 21, name: "Ibrahim Osman", club: "FC Nordsjælland (Danemarca)", pos: "AM/W", age: 19, leagueFactor: 0.77, mins: 1620, xg: 0.32, xa: 0.27, progPass: 4.1, progCarry: 5.4, def: 2.9, duels: 55, price: 3.3 },
+            { id: 22, name: "Zeno Debast", club: "RSC Anderlecht (Belgia)", pos: "CB", age: 20, leagueFactor: 0.83, mins: 2380, xg: 0.05, xa: 0.09, progPass: 8.4, progCarry: 3.1, def: 5.7, duels: 65, price: 7.5 },
+            { id: 23, name: "Cătălin Cîrjan-M", club: "Dinamo București (Liga 1 RO)", pos: "DM/CM", age: 21, leagueFactor: 0.72, mins: 1730, xg: 0.19, xa: 0.24, progPass: 7.4, progCarry: 3.9, def: 4.3, duels: 54, price: 1.4 },
+            { id: 24, name: "Pape Matar Sarr-M", club: "FC Metz (Ligue 2 Franța)", pos: "DM/CM", age: 19, leagueFactor: 0.74, mins: 1590, xg: 0.14, xa: 0.17, progPass: 7.7, progCarry: 3.7, def: 6.5, duels: 63, price: 3.1 },
+            { id: 25, name: "Jhon Durán-A", club: "Envigado / MLS (America)", pos: "ST", age: 19, leagueFactor: 0.75, mins: 1360, xg: 0.59, xa: 0.15, progPass: 2.5, progCarry: 3.2, def: 2.2, duels: 60, price: 3.7 },
+            { id: 26, name: "Abdukodir Khusanov", club: "Energetik-BGU (Belarus)", pos: "CB", age: 19, leagueFactor: 0.64, mins: 1680, xg: 0.06, xa: 0.04, progPass: 6.7, progCarry: 2.8, def: 7.3, duels: 72, price: 0.9 }
+        ];
+
+        // Puncte de referință (Benchmark Elite 90 min per post) pentru normalizare 0-100
+        const BENCHMARKS = {
+            "GK":    { prog: 6.5, def: 2.0, att: 0.30, duels: 80 },
+            "CB":    { prog: 9.5, def: 7.2, att: 0.18, duels: 72 },
+            "FB":    { prog: 11.5, def: 6.2, att: 0.38, duels: 64 },
+            "DM/CM": { prog: 12.0, def: 6.8, att: 0.45, duels: 64 },
+            "AM/W":  { prog: 10.5, def: 3.6, att: 0.72, duels: 58 },
+            "ST":    { prog: 6.2, def: 2.4, att: 0.80, duels: 60 }
+        };
+
+        // Stare Aplicație
+        let players = [];
+        let watchlist = [];
+        let compareIds = [1, 5, 26]; // 3 jucători preselectați pentru demonstrație
+        let selectedPos = 'ALL';
+        let showWatchlistOnly = false;
+        let currency = 'EUR'; // EUR sau GBP
+        const GBP_RATE = 0.85;
+        let sortCol = 'valueScore';
+        let sortAsc = false;
+        let modalRadarChart = null;
+
+        // 2. INIȚIALIZARE LA ÎNCĂRCARE
+        window.onload = function() {
+            const storedPlayers = localStorage.getItem('kgxscout_players_v2');
+            const storedWatchlist = localStorage.getItem('kgxscout_watchlist_v2');
+
+            players = storedPlayers ? JSON.parse(storedPlayers) : JSON.parse(JSON.stringify(INITIAL_PLAYERS));
+            watchlist = storedWatchlist ? JSON.parse(storedWatchlist) : [1, 5];
+
+            updateWatchlistBadge();
+            runScoutingEngine();
+        };
+
+        function persistState() {
+            localStorage.setItem('kgxscout_players_v2', JSON.stringify(players));
+            localStorage.setItem('kgxscout_watchlist_v2', JSON.stringify(watchlist));
+        }
+
+        // 3. ALGORITMUL PROPRIETAR KGXSCOUT
+        function evaluatePlayer(p) {
+            const bench = BENCHMARKS[p.pos] || BENCHMARKS["DM/CM"];
+            const progTotal = p.progPass + p.progCarry;
+            const xgXa = p.xg + p.xa;
+
+            // Normalizare metrici pe post (0 - 110)
+            const pProg = Math.min(110, (progTotal / bench.prog) * 100);
+            const pDef  = Math.min(110, ((p.def / bench.def) * 70) + ((p.duels / bench.duels) * 30));
+            const pAtt  = Math.min(110, (xgXa / bench.att) * 100);
+
+            // Citire ponderi tactice
+            const wProg = parseFloat(document.getElementById('weight-prog').value);
+            const wDef  = parseFloat(document.getElementById('weight-def').value);
+            const wAtt  = parseFloat(document.getElementById('weight-att').value);
+            const wAge  = parseFloat(document.getElementById('weight-age').value);
+            const wSum  = (wProg + wDef + wAtt) || 1;
+
+            // Performanță brută normalizată (0-100)
+            const rawPerf = ((pProg * wProg) + (pDef * wDef) + (pAtt * wAtt)) / wSum;
+
+            // Ajustare la coeficientul dificultății ligii
+            const leagueCurve = 0.38 + (0.62 * p.leagueFactor);
+            const adjustedPerf = rawPerf * leagueCurve;
+
+            // Bonus curba de vârstă (tinerii U23 au potențial de revânzare)
+            const ageDelta = Math.max(0, 23 - p.age);
+            const ageBonus = ageDelta * 2.1 * wAge;
+
+            // Penalizare fiabilitate dacă minutele sunt sub 700
+            const sampleFactor = p.mins < 700 ? 0.84 : 1.0;
+
+            // Scor final KGXScout Index (plafonat la 99.5)
+            const kgxscoutIndex = Math.min(99.5, (adjustedPerf + ageBonus) * sampleFactor);
+
+            // Value-for-Money Score (Calitate / Preț în EUR)
+            const valueScore = kgxscoutIndex / Math.max(0.4, p.price);
+
+            // Verdict inteligent
+            let verdict = { label: "Monitorizare", cls: "bg-slate-800 text-slate-300 border-slate-700" };
+            if (p.mins < 700) {
+                verdict = { label: "Eșantion Mic (<700')", cls: "bg-amber-500/10 text-amber-400 border-amber-500/30" };
+            } else if (valueScore >= 28 && kgxscoutIndex >= 68) {
+                verdict = { label: "💎 Diamant Subevaluat", cls: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40" };
+            } else if (valueScore >= 20 && kgxscoutIndex >= 64) {
+                verdict = { label: "🔵 Profil Progresie & Presing", cls: "bg-cyan-500/15 text-cyan-300 border-cyan-500/40" };
+            } else if (p.price >= 9) {
+                verdict = { label: "Preț Piață Ridicat", cls: "bg-rose-500/10 text-rose-400 border-rose-500/30" };
+            }
+
+            return {
+                ...p,
+                progTotal: Number(progTotal.toFixed(1)),
+                xgXa: Number(xgXa.toFixed(2)),
+                pProg: Math.round(pProg),
+                pDef: Math.round(pDef),
+                pAtt: Math.round(pAtt),
+                kgxscoutIndex: Number(kgxscoutIndex.toFixed(1)),
+                valueScore: Number(valueScore.toFixed(1)),
+                verdict
+            };
+        }
+
+        // 4. RULARE MOTOR & ACTUALIZARE INTERFAȚĂ
+        function runScoutingEngine() {
+            const maxAge = parseInt(document.getElementById('filter-age').value);
+            const maxPrice = parseFloat(document.getElementById('filter-price').value);
+            const minMins = parseInt(document.getElementById('filter-mins').value);
+            const search = document.getElementById('filter-search').value.toLowerCase().trim();
+            const tier = document.getElementById('filter-tier').value;
+
+            document.getElementById('lbl-max-age').textContent = maxAge;
+            document.getElementById('lbl-max-price').textContent = formatPriceNum(maxPrice);
+            document.getElementById('lbl-min-mins').textContent = minMins;
+
+            // Etichete procentuale ponderi
+            const wp = parseInt(document.getElementById('weight-prog').value);
+            const wd = parseInt(document.getElementById('weight-def').value);
+            const wa = parseInt(document.getElementById('weight-att').value);
+            const sum = (wp + wd + wa) || 1;
+            document.getElementById('w-lbl-prog').textContent = Math.round((wp / sum) * 100) + "%";
+            document.getElementById('w-lbl-def').textContent  = Math.round((wd / sum) * 100) + "%";
+            document.getElementById('w-lbl-att').textContent  = Math.round((wa / sum) * 100) + "%";
+            document.getElementById('w-lbl-age').textContent  = document.getElementById('weight-age').value + "x";
+
+            const evaluated = players.map(evaluatePlayer);
+
+            // Aplicare filtre
+            let filtered = evaluated.filter(p => {
+                if (showWatchlistOnly && !watchlist.includes(p.id)) return false;
+                if (selectedPos !== 'ALL' && p.pos !== selectedPos) return false;
+                if (p.age > maxAge) return false;
+                if (p.price > maxPrice) return false;
+                if (p.mins < minMins) return false;
+                if (tier === 'EMERGING' && p.leagueFactor >= 0.76) return false;
+                if (tier === 'MID' && (p.leagueFactor < 0.76 || p.leagueFactor > 0.85)) return false;
+                if (tier === 'TOP' && p.leagueFactor <= 0.85) return false;
+                if (search && !p.name.toLowerCase().includes(search) && !p.club.toLowerCase().includes(search)) return false;
+                return true;
+            });
+
+            // Sortare
+            filtered.sort((a, b) => {
+                const vA = a[sortCol];
+                const vB = b[sortCol];
+                if (typeof vA === 'string') return sortAsc ? vA.localeCompare(vB) : vB.localeCompare(vA);
+                return sortAsc ? vA - vB : vB - vA;
+            });
+
+            renderScoutingTable(filtered);
+            updateDashboardKPIs(filtered, evaluated.length);
+            updateCompareBar(evaluated);
+        }
+
+        function renderScoutingTable(list) {
+            const tbody = document.getElementById('scouting-tbody');
+            const empty = document.getElementById('table-empty');
+            tbody.innerHTML = '';
+
+            if (list.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            const sym = currency === 'EUR' ? '€' : '£';
+
+            list.forEach(p => {
+                const isStarred = watchlist.includes(p.id);
+                const isCompared = compareIds.includes(p.id);
+
+                const tr = document.createElement('tr');
+                tr.className = `hover:bg-slate-800/45 transition ${isCompared ? 'bg-cyan-950/20' : ''}`;
+
+                tr.innerHTML = `
+                    <td class="py-3 px-3 text-center no-print">
+                        <button onclick="toggleWatchlist(${p.id})" class="text-base transition cursor-pointer ${isStarred ? 'text-amber-400 scale-110' : 'text-slate-600 hover:text-amber-300'}" title="Salvează în Shortlist">
+                            ${isStarred ? '★' : '☆'}
+                        </button>
+                    </td>
+                    <td class="py-3 px-2 text-center no-print">
+                        <input type="checkbox" ${isCompared ? 'checked' : ''} onchange="toggleCompare(${p.id})" class="w-4 h-4 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-0 cursor-pointer" title="Compară jucătorul">
+                    </td>
+                    <td class="py-3 px-3">
+                        <div class="font-semibold text-white">${p.name}</div>
+                        <div class="text-[11px] text-slate-400">${p.club} • <span class="font-mono text-slate-500">${p.mins}'</span></div>
+                    </td>
+                    <td class="py-3 px-2 text-center">
+                        <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">${p.pos}</span>
+                    </td>
+                    <td class="py-3 px-2 text-center font-mono text-slate-300">${p.age}</td>
+                    <td class="py-3 px-2 text-center font-mono text-xs text-slate-400">${p.leagueFactor.toFixed(2)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs text-slate-300 hidden xl:table-cell">${p.xgXa.toFixed(2)}</td>
+                    <td class="py-3 px-2 text-right font-mono text-xs text-slate-300 hidden xl:table-cell">${p.progTotal.toFixed(1)}</td>
+                    <td class="py-3 px-2 text-right">
+                        <span class="font-mono font-bold text-white">${p.kgxscoutIndex}</span>
+                        <span class="text-[10px] text-slate-500">/100</span>
+                    </td>
+                    <td class="py-3 px-2 text-right font-mono text-slate-300">${formatPriceNum(p.price)}M ${sym}</td>
+                    <td class="py-3 px-3 text-right font-mono font-extrabold text-base ${p.valueScore >= 25 ? 'text-emerald-400' : 'text-cyan-400'}">${p.valueScore}</td>
+                    <td class="py-3 px-3">
+                        <span class="inline-block text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${p.verdict.cls} whitespace-nowrap">
+                            ${p.verdict.label}
+                        </span>
+                    </td>
+                    <td class="py-3 px-2 text-center no-print">
+                        <button onclick="removePlayer(${p.id})" class="text-slate-600 hover:text-rose-400 transition p-1 cursor-pointer" title="Elimină din listă">✕</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateDashboardKPIs(filtered, total) {
+            document.getElementById('kpi-filtered').textContent = filtered.length;
+            document.getElementById('kpi-total').textContent = `/ ${total}`;
+            document.getElementById('kpi-currency-label').textContent = currency === 'EUR' ? 'M €' : 'M £';
+
+            if (filtered.length > 0) {
+                const top = [...filtered].sort((a, b) => b.valueScore - a.valueScore)[0];
+                document.getElementById('kpi-leader-name').textContent = top.name;
+                document.getElementById('kpi-leader-val').textContent = top.valueScore;
+
+                const gems = filtered.filter(p => p.verdict.label.includes('Diamant') || p.verdict.label.includes('KGXScout')).length;
+                document.getElementById('kpi-gems').textContent = gems;
+
+                const avg = filtered.reduce((sum, p) => sum + p.price, 0) / filtered.length;
+                document.getElementById('kpi-avg-price').textContent = formatPriceNum(avg);
+            } else {
+                document.getElementById('kpi-leader-name').textContent = '-';
+                document.getElementById('kpi-leader-val').textContent = '0.0';
+                document.getElementById('kpi-gems').textContent = '0';
+                document.getElementById('kpi-avg-price').textContent = '0.0';
+            }
+        }
+
+        // 5. COMPARAȚIE MULTI-JUCĂTOR & GRAFIC RADAR (2-3 JUCĂTORI)
+        function toggleCompare(id) {
+            if (compareIds.includes(id)) {
+                compareIds = compareIds.filter(item => item !== id);
+            } else {
+                if (compareIds.length >= 3) {
+                    compareIds.shift(); // Maxim 3 jucători simultan
+                }
+                compareIds.push(id);
+            }
+            runScoutingEngine();
+        }
+
+        function clearComparison() {
+            compareIds = [];
+            runScoutingEngine();
+        }
+
+        function updateCompareBar(evaluatedList) {
+            const bar = document.getElementById('compare-bar');
+            if (compareIds.length === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+            bar.classList.remove('hidden');
+            document.getElementById('compare-count').textContent = compareIds.length;
+            const names = compareIds.map(id => {
+                const found = evaluatedList.find(p => p.id === id);
+                return found ? found.name : '';
+            }).filter(Boolean).join(' vs ');
+            document.getElementById('compare-names').textContent = names;
+        }
+
+        function openCompareModal() {
+            if (compareIds.length < 2) {
+                showToast("Selectează cel puțin 2 jucători din tabel (coloana VS) pentru comparație.");
+                return;
+            }
+            const evaluated = players.map(evaluatePlayer);
+            const selected = compareIds.map(id => evaluated.find(p => p.id === id)).filter(Boolean);
+
+            openModal('compareModal');
+
+            // Render carduri detalii
+            const cardsContainer = document.getElementById('compare-cards-container');
+            cardsContainer.innerHTML = '';
+            const colors = [
+                { border: 'border-cyan-500/40', text: 'text-cyan-400', bg: 'rgba(6, 182, 212, 0.22)', stroke: '#06b6d4' },
+                { border: 'border-emerald-500/40', text: 'text-emerald-400', bg: 'rgba(16, 185, 129, 0.22)', stroke: '#10b981' },
+                { border: 'border-purple-500/40', text: 'text-purple-400', bg: 'rgba(168, 85, 247, 0.22)', stroke: '#a855f7' }
+            ];
+
+            const datasets = [];
+            const sym = currency === 'EUR' ? '€' : '£';
+
+            selected.forEach((p, idx) => {
+                const c = colors[idx % colors.length];
+                cardsContainer.innerHTML += `
+                    <div class="bg-slate-950 border ${c.border} rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-display font-bold text-sm ${c.text}">${p.name}</span>
+                            <span class="font-mono text-xs font-bold text-white bg-slate-800 px-2 py-0.5 rounded">${p.pos} • ${p.age} ani</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">${p.club}</p>
+                        <div class="mt-2.5 grid grid-cols-3 gap-2 text-center bg-slate-900/90 rounded-xl p-2 font-mono text-xs">
+                            <div>
+                                <span class="block text-[10px] text-slate-500">KGXScout</span>
+                                <strong class="text-white">${p.kgxscoutIndex}</strong>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] text-slate-500">Cotă</span>
+                                <strong class="text-slate-200">${formatPriceNum(p.price)}M${sym}</strong>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] text-slate-500">Value</span>
+                                <strong class="${c.text}">${p.valueScore}</strong>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                datasets.push({
+                    label: p.name,
+                    data: [
+                        Math.min(100, p.pProg),
+                        Math.min(100, p.pDef),
+                        Math.min(100, p.pAtt),
+                        Math.round(p.leagueFactor * 100),
+                        Math.min(100, Math.max(25, (25 - p.age) * 14)),
+                        Math.min(100, Math.round(p.valueScore * 2.5))
+                    ],
+                    backgroundColor: c.bg,
+                    borderColor: c.stroke,
+                    pointBackgroundColor: c.stroke,
+                    borderWidth: 2
+                });
+            });
+
+            // Verdict comparativ
+            const bestValue = [...selected].sort((a, b) => b.valueScore - a.valueScore)[0];
+            const bestQuality = [...selected].sort((a, b) => b.kgxscoutIndex - a.kgxscoutIndex)[0];
+            document.getElementById('compare-verdict-box').innerHTML = `
+                <strong class="text-cyan-400">Verdict Algoritm KGXScout:</strong> 
+                Din punct de vedere al randamentului financiar, <strong class="text-white">${bestValue.name}</strong> conduce cu un <span class="font-mono text-emerald-400">Value Score de ${bestValue.valueScore}</span> (${formatPriceNum(bestValue.price)}M ${sym}), în timp ce <strong class="text-white">${bestQuality.name}</strong> are cel mai ridicat nivel sportiv ajustat (<span class="font-mono text-cyan-400">KGXScout Index ${bestQuality.kgxscoutIndex}</span>).
+            `;
+
+            // Inițializare / actualizare Chart.js
+            const ctx = document.getElementById('modalRadarCanvas').getContext('2d');
+            if (modalRadarChart) modalRadarChart.destroy();
+            modalRadarChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Progresie Minge', 'Defensivă & Dueluri', 'Impact xG+xA', 'Nivel Ligă', 'Potențial Vârstă', 'Eficiență Preț'],
+                    datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            ticks: { display: false, stepSize: 25 },
+                            grid: { color: 'rgba(148, 163, 184, 0.12)' },
+                            angleLines: { color: 'rgba(148, 163, 184, 0.12)' },
+                            pointLabels: { color: '#cbd5e1', font: { size: 11, family: 'Inter' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#f8fafc', font: { size: 12 } } }
+                    }
+                }
+            });
+        }
+
+        // 6. PRESETURI TACTICE, FILTRE, MONEDĂ & WATCHLIST
+        function applyTacticalPreset(type) {
+            const presets = {
+                KGXScout:  { prog: 40, def: 30, att: 30, age: 1.6, label: "Possession & Press Engine" },
+                box2box:   { prog: 35, def: 45, att: 20, age: 1.4, label: "Box-to-Box Engine" },
+                wonderkid: { prog: 35, def: 25, att: 40, age: 2.8, label: "Wonderkid Value Hunter" },
+                finisher:  { prog: 15, def: 15, att: 70, age: 1.5, label: "Clinical Finisher" },
+                bpd:       { prog: 45, def: 45, att: 10, age: 1.6, label: "Ball-Playing Defender" }
+            };
+            const p = presets[type];
+            if (!p) return;
+
+            document.getElementById('weight-prog').value = p.prog;
+            document.getElementById('weight-def').value  = p.def;
+            document.getElementById('weight-att').value  = p.att;
+            document.getElementById('weight-age').value  = p.age;
+
+            if (type === 'wonderkid') document.getElementById('filter-age').value = 20;
+            if (type === 'finisher') setPosition('ST');
+            if (type === 'bpd') setPosition('CB');
+
+            runScoutingEngine();
+            showToast(`Profil tactic activat: ${p.label}`);
+        }
+
+        function setPosition(pos) {
+            selectedPos = pos;
+            document.querySelectorAll('.pos-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-cyan-500', 'text-slate-950', 'font-bold');
+                btn.classList.add('text-slate-400', 'font-semibold');
+            });
+            const active = document.getElementById(`btn-pos-${pos}`);
+            if (active) {
+                active.classList.add('bg-cyan-500', 'text-slate-950', 'font-bold');
+                active.classList.remove('text-slate-400', 'font-semibold');
+            }
+            runScoutingEngine();
+        }
+
+        function sortTable(col) {
+            if (sortCol === col) {
+                sortAsc = !sortAsc;
+            } else {
+                sortCol = col;
+                sortAsc = false;
+            }
+            runScoutingEngine();
+        }
+
+        function resetAllFilters() {
+            document.getElementById('filter-age').value = 24;
+            document.getElementById('filter-price').value = 30;
+            document.getElementById('filter-mins').value = 0;
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-tier').value = 'ALL';
+            showWatchlistOnly = false;
+            document.getElementById('watchlist-nav-btn').classList.remove('border-amber-400', 'bg-amber-500/10');
+            setPosition('ALL');
+        }
+
+        function toggleCurrency() {
+            currency = currency === 'EUR' ? 'GBP' : 'EUR';
+            document.getElementById('currency-symbol').textContent = currency === 'EUR' ? '€' : '£';
+            document.getElementById('currency-code').textContent = currency;
+            document.querySelectorAll('.curr-sym').forEach(el => el.textContent = currency === 'EUR' ? '€' : '£');
+            runScoutingEngine();
+        }
+
+        function formatPriceNum(eurVal) {
+            const val = currency === 'EUR' ? eurVal : eurVal * GBP_RATE;
+            return val.toFixed(1);
+        }
+
+        function toggleWatchlist(id) {
+            if (watchlist.includes(id)) {
+                watchlist = watchlist.filter(item => item !== id);
+                showToast("Eliminat din Shortlist.");
+            } else {
+                watchlist.push(id);
+                showToast("Salvat în Shortlist-ul tău ★");
+            }
+            persistState();
+            updateWatchlistBadge();
+            runScoutingEngine();
+        }
+
+        function toggleWatchlistOnly() {
+            showWatchlistOnly = !showWatchlistOnly;
+            const btn = document.getElementById('watchlist-nav-btn');
+            if (showWatchlistOnly) {
+                btn.classList.add('border-amber-400', 'bg-amber-500/10');
+                showToast("Afișezi doar jucătorii din Shortlist.");
+            } else {
+                btn.classList.remove('border-amber-400', 'bg-amber-500/10');
+            }
+            runScoutingEngine();
+        }
+
+        function updateWatchlistBadge() {
+            document.getElementById('watchlist-badge').textContent = watchlist.length;
+        }
+
+        // 7. CRUD JUCĂTORI, IMPORT CSV, EXPORT CSV & RAPORT PRINTABIL
+        function handleAddPlayer(e) {
+            e.preventDefault();
+            const np = {
+                id: Date.now(),
+                name: document.getElementById('add-name').value.trim(),
+                club: document.getElementById('add-club').value.trim(),
+                pos: document.getElementById('add-pos').value,
+                age: parseInt(document.getElementById('add-age').value),
+                price: parseFloat(document.getElementById('add-price').value),
+                leagueFactor: parseFloat(document.getElementById('add-factor').value),
+                mins: parseInt(document.getElementById('add-mins').value),
+                xg: parseFloat(document.getElementById('add-xg').value),
+                xa: parseFloat(document.getElementById('add-xa').value),
+                progPass: parseFloat(document.getElementById('add-prog-pass').value),
+                progCarry: parseFloat(document.getElementById('add-prog-carry').value),
+                def: parseFloat(document.getElementById('add-def').value),
+                duels: parseFloat(document.getElementById('add-duels').value)
+            };
+            players.unshift(np);
+            persistState();
+            closeModal('addModal');
+            e.target.reset();
+            runScoutingEngine();
+            showToast(`${np.name} a fost adăugat în baza de date!`);
+        }
+
+        function removePlayer(id) {
+            players = players.filter(p => p.id !== id);
+            watchlist = watchlist.filter(w => w !== id);
+            compareIds = compareIds.filter(c => c !== id);
+            persistState();
+            updateWatchlistBadge();
+            runScoutingEngine();
+            showToast("Jucător șters.");
+        }
+
+        function resetDatabase() {
+            players = JSON.parse(JSON.stringify(INITIAL_PLAYERS));
+            persistState();
+            runScoutingEngine();
+            showToast("Baza de date originală (26 jucători) a fost restabilită.");
+        }
+
+        function loadCSVFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => { document.getElementById('csv-input').value = ev.target.result; };
+            reader.readAsText(file);
+        }
+
+        function processCSVImport() {
+            const text = document.getElementById('csv-input').value.trim();
+            if (!text) return;
+            const lines = text.split('\n');
+            let count = 0;
+
+            lines.forEach((line, i) => {
+                const c = line.split(',').map(x => x.trim());
+                if (c.length >= 13 && !isNaN(parseInt(c[3]))) {
+                    players.unshift({
+                        id: Date.now() + i,
+                        name: c[0],
+                        club: c[1],
+                        pos: c[2],
+                        age: parseInt(c[3]),
+                        leagueFactor: parseFloat(c[4]),
+                        mins: parseInt(c[5]),
+                        xg: parseFloat(c[6]),
+                        xa: parseFloat(c[7]),
+                        progPass: parseFloat(c[8]),
+                        progCarry: parseFloat(c[9]),
+                        def: parseFloat(c[10]),
+                        duels: parseFloat(c[11]),
+                        price: parseFloat(c[12])
+                    });
+                    count++;
+                }
+            });
+
+            if (count > 0) {
+                persistState();
+                closeModal('importModal');
+                document.getElementById('csv-input').value = '';
+                runScoutingEngine();
+                showToast(`${count} jucători importați cu succes!`);
+            } else {
+                showToast("Format invalid. Verifică cele 13 coloane CSV.");
+            }
+        }
+
+        function exportShortlistCSV() {
+            const evaluated = players.map(evaluatePlayer).sort((a, b) => b.valueScore - a.valueScore);
+            const headers = ["Nume", "ClubLiga", "Post", "Varsta", "CoefLiga", "Minute", "xG_90", "xA_90", "ProgTotal_90", "Def_90", "DueluriPct", "Pret_EUR_M", "KGXScoutIndex", "ValueScore", "Verdict"];
+            const rows = evaluated.map(p => [
+                `"${p.name}"`, `"${p.club}"`, p.pos, p.age, p.leagueFactor, p.mins, p.xg, p.xa, p.progTotal, p.def, p.duels, p.price, p.kgxscoutIndex, p.valueScore, `"${p.verdict.label}"`
+            ].join(','));
+
+            const csv = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
+            const link = document.createElement('a');
+            link.setAttribute('href', encodeURI(csv));
+            link.setAttribute('download', 'KGXScout_Scouting_Report_2026.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Raportul CSV a fost descărcat!");
+        }
+
+        function openPrintableReport() {
+            showToast("Se pregătește raportul pentru printare / PDF...");
+            setTimeout(() => window.print(), 400);
+        }
+
+        // 8. FORMULARE COMERCIALE (LEAD CAPTURE, NEWSLETTER, CONTACT)
+        function openPlanModal(planName) {
+            document.getElementById('selected-plan-title').textContent = planName;
+            openModal('planModal');
+        }
+
+        function handleLeadSubmit(e) {
+            e.preventDefault();
+            const lead = {
+                plan: document.getElementById('selected-plan-title').textContent,
+                name: document.getElementById('lead-name').value,
+                email: document.getElementById('lead-email').value,
+                role: document.getElementById('lead-role').value,
+                date: new Date().toISOString()
+            };
+            const leads = JSON.parse(localStorage.getItem('kgxscout_leads') || '[]');
+            leads.push(lead);
+            localStorage.setItem('kgxscout_leads', JSON.stringify(leads));
+
+            closeModal('planModal');
+            e.target.reset();
+            showToast("Solicitare înregistrată! Vei primi accesul pe email în câteva minute.");
+        }
+
+        function handleNewsletter(e) {
+            e.preventDefault();
+            const email = document.getElementById('newsletter-email').value;
+            if (!email) return;
+            e.target.reset();
+            showToast("Te-ai abonat la raportul săptămânal KGXScout Hidden Gems!");
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            closeModal('contactModal');
+            e.target.reset();
+            showToast("Mesajul tău a fost trimis echipei KGXScout.com!");
+        }
+
+        // 9. UTILITARE MODALE & NOTIFICĂRI
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.add('translate-y-24', 'opacity-0');
+            }, 3400);
+        }
+    </script>
+</body>
+</html>
