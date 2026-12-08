@@ -17,7 +17,6 @@
       --sky: #38bdf8;
       --amber: #f59e0b;
       --purple: #a78bfa;
-      --danger: #ef4444;
       --border: #233348;
       --radius: 14px;
     }
@@ -40,18 +39,12 @@
       line-height: 1.5;
     }
 
-    a {
-      color: var(--sky);
-      text-decoration: none;
-    }
-
-    /* NAVBAR */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
       backdrop-filter: blur(12px);
-      background: rgba(7, 11, 18, 0.88);
+      background: rgba(7, 11, 18, 0.9);
       border-bottom: 1px solid var(--border);
     }
 
@@ -110,7 +103,6 @@
       font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .nav-btn:hover {
@@ -124,7 +116,6 @@
       border-color: var(--accent);
     }
 
-    /* HERO / KPI BAR */
     .container {
       max-width: 1380px;
       margin: 0 auto;
@@ -198,7 +189,6 @@
       margin-top: 2px;
     }
 
-    /* SECTIONS & CARDS */
     section.panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -315,7 +305,6 @@
       font-size: 1rem;
     }
 
-    /* BADGES */
     .badge {
       display: inline-flex;
       align-items: center;
@@ -347,7 +336,6 @@
       color: #fcd34d;
     }
 
-    /* SQUAD LISTS */
     .squad-list {
       margin: 0;
       padding-left: 20px;
@@ -364,7 +352,6 @@
       margin-bottom: 0;
     }
 
-    /* TABLE */
     .table-wrap {
       overflow-x: auto;
       border-radius: 11px;
@@ -452,7 +439,6 @@
   </header>
 
   <main class="container">
-    <!-- HERO & KPI -->
     <section class="hero">
       <div class="hero-top">
         <div>
@@ -485,15 +471,14 @@
     </section>
 
     <div id="emptyNotice" class="alert-banner hidden">
-      <strong>Notă:</strong> Fișierul <code>players.json</code> are momentan 0 jucători (de exemplu după o rulare cu limita API atinsă). Interfața este activă și se va popula complet imediat ce <code>players.json</code> conține date.
+      <strong>Notă:</strong> Fișierul <code>players.json</code> are momentan 0 jucători sau a întâmpinat o eroare de încărcare. Interfața este activă și se va popula automat imediat ce <code>players.json</code> conține date.
     </div>
 
-    <!-- 1. ASISTENT TACTIC (NATIONALA SAU CLUB VS ADVERSAR) -->
     <section id="tacticsSection" class="panel" data-section="tactics">
       <div class="section-header">
         <div>
           <h2>Asistent Tactic — Formație, Primul 11 &amp; Rezerve vs. Adversar</h2>
-          <p>Exemplu: alege <strong>Echipe Naționale</strong>, selectează <strong>România</strong> la echipa ta și bifează <strong>Italia</strong> la adversar.</p>
+          <p>Alege categoria, selectează echipa ta și bifează adversarul pentru a genera formația, Primul 11 și rezervele.</p>
         </div>
       </div>
 
@@ -501,8 +486,8 @@
         <label class="field">
           Categorie
           <select id="tacticScope">
-            <option value="national">Echipe Naționale</option>
             <option value="club">Echipe de Club</option>
+            <option value="national">Echipe Naționale</option>
           </select>
         </label>
 
@@ -538,7 +523,6 @@
       </div>
     </section>
 
-    <!-- 2. RADAR SCOUTING, SUBEVALUATI, INLOCUITORI & SHORTLIST -->
     <section id="scoutingSection" class="panel" data-section="scouting">
       <div class="section-header">
         <div>
@@ -552,8 +536,8 @@
           Tip echipă
           <select id="filterEntity">
             <option value="all">Toate (Club + Națională)</option>
-            <option value="national">Doar Naționale</option>
             <option value="club">Doar Cluburi</option>
+            <option value="national">Doar Naționale</option>
           </select>
         </label>
 
@@ -623,7 +607,6 @@
       </div>
     </section>
 
-    <!-- 3. ALGORITM & METODOLOGIE -->
     <section id="methodologySection" class="panel" data-section="methodology">
       <div class="section-header">
         <div>
@@ -636,201 +619,526 @@
         <div class="subcard">
           <h3>Scor KGX &amp; Coeficient de Ligă</h3>
           <p class="muted">
-            Metricile per 90 de minute (contribuții ofensive, progresia mingii, dueluri) sunt ponderate cu ratingul, vârsta, fiabilitatea minutelor și coeficientul de nivel al competiției pentru a evita comparațiile distorsionate între ligi.
+            Metricile per 90 de minute (contribuții ofensive, progresia mingii, dueluri) sunt ponderate cu ratingul, vârsta, fiabilitatea minutelor și coeficientul de nivel al competiției.
           </p>
         </div>
         <div class="subcard">
           <h3>Orizont &amp; Subevaluare</h3>
           <p class="muted">
-            Clasifică jucătorii în <strong>Prezent</strong> (impact imediat), <strong>Prezent &amp; Viitor</strong> sau <strong>Viitor</strong> și evidențiază jucătorii cu randament ridicat raportat la prețul estimat și vizibilitate.
+            Clasifică jucătorii în <strong>Prezent</strong>, <strong>Prezent &amp; Viitor</strong> sau <strong>Viitor</strong> și evidențiază profilurile cu randament ridicat raportat la prețul estimat și vizibilitate.
           </p>
         </div>
         <div class="subcard">
           <h3>Selecție Tactică &amp; Factorul Uman</h3>
           <p class="muted">
-            Adaptează formația și ponderea indicilor (defensiv, ofensiv, tranziție) în funcție de adversar, iar shortlist-ul păstrează observațiile din vizionările live și profilul psihologic/mental.
+            Adaptează formația și ponderea indicilor în funcție de adversar, iar shortlist-ul păstrează observațiile din vizionările live și profilul psihologic.
           </p>
         </div>
       </div>
     </section>
   </main>
 
-  <script type="module">
-    import {
-      filterScoutingPlayers,
-      findReplacements,
-      buildMatchSquad,
-      ShortlistManager,
-    } from "./scripts/scouting-tactics.js";
+  <script>
+    (function () {
+      const SHORTLIST_KEY = "kgxscout_shortlist_v1";
+      let dataset = { players: [], teams: {}, updatedAt: "" };
+      let selectedPlayer = null;
+      let currentFilteredPlayers = [];
 
-    let dataset = { players: [], teams: {}, updatedAt: "" };
-    let selectedPlayer = null;
+      const el = (id) => document.getElementById(id);
 
-    const el = (id) => document.getElementById(id);
-
-    function inferHorizon(p) {
-      if (p.horizon) return p.horizon;
-      const age = Number(p.age ?? 24);
-      const mins = Number(p.mins ?? 0);
-      const score = Number(p.kgxScore ?? 60);
-      if (age <= 21) return "Viitor";
-      if (age <= 23 && (mins >= 600 || score >= 70)) return "Prezent & Viitor";
-      return "Prezent";
-    }
-
-    function inferValueIndex(p) {
-      if (typeof p.valueIndex === "number") return p.valueIndex;
-      const score = Number(p.kgxScore ?? 60);
-      const price = Math.max(0.3, Number(p.price ?? 5));
-      const factor = Number(p.leagueFactor ?? 0.8);
-      const age = Number(p.age ?? 24);
-      const radarBonus = age <= 23 && factor <= 0.78 ? 1.08 : 1.0;
-      return Number(Math.min(100, Math.max(1, ((Math.pow(score, 1.35) / Math.pow(price, 0.55)) * radarBonus) / 10)).toFixed(1));
-    }
-
-    function enrichPlayers(rawPlayers) {
-      return (Array.isArray(rawPlayers) ? rawPlayers : []).map((p) => {
-        const horizon = inferHorizon(p);
-        const valueIndex = inferValueIndex(p);
-        const mins = Number(p.mins ?? 0);
-        const isUndervalued = typeof p.isUndervalued === "boolean"
-          ? p.isUndervalued
-          : Boolean(valueIndex >= 55 && mins >= 360);
-        const duels = Number(p.duels ?? 50);
-        const xg = Number(p.xg ?? 0);
-        const xa = Number(p.xa ?? 0);
-        const progPass = Number(p.progPass ?? 0);
-        const progCarry = Number(p.progCarry ?? progPass * 0.65);
-        const defVal = Number(p.def ?? duels / 35);
-        const kgxScore = Number(p.kgxScore ?? 60);
-
-        const tacticalIndices = p.tacticalIndices || {
-          defensive: Number(Math.min(100, duels * 0.8 + defVal * 12).toFixed(1)),
-          attacking: Number(Math.min(100, (xg + xa) * 45 + progPass * 6).toFixed(1)),
-          transition: Number(Math.min(100, (progPass + progCarry) * 9 + kgxScore * 0.35).toFixed(1)),
-        };
-
-        return {
-          ...p,
-          entityType: p.entityType || "club",
-          horizon,
-          valueIndex,
-          isUndervalued,
-          sampleReliability: p.sampleReliability || (mins >= 1500 ? "Consolidat" : mins >= 540 ? "Moderat" : "Eșantion mic"),
-          tacticalIndices,
-        };
-      });
-    }
-
-    function normalizeTeams(rawData, players) {
-      const map = {};
-      if (rawData.teams && typeof rawData.teams === "object") {
-        for (const [k, v] of Object.entries(rawData.teams)) {
-          map[String(k)] = { ...v };
-        }
-      }
-      if (rawData.nationalTeams && typeof rawData.nationalTeams === "object") {
-        for (const [k, v] of Object.entries(rawData.nationalTeams)) {
-          map[String(k)] = { entityType: "national", league: "Naționale", ...v };
-        }
-      }
-      for (const p of players) {
-        const key = String(p.teamId);
-        if (!map[key]) {
-          map[key] = {
-            teamId: p.teamId,
-            name: p.team || p.club || `Echipa ${p.teamId}`,
-            league: p.league || "",
-            entityType: p.entityType || "club",
-            levelFactor: p.leagueFactor ?? 0.78,
-            playStyle: p.playStyle || "possession",
+      const ShortlistStore = {
+        getAll() {
+          try {
+            return JSON.parse(localStorage.getItem(SHORTLIST_KEY) || "{}");
+          } catch {
+            return {};
+          }
+        },
+        save(player, meta = {}) {
+          const all = this.getAll();
+          const key = `${player.teamId ?? "0"}_${player.id ?? player.name}`;
+          all[key] = {
+            key,
+            id: player.id ?? player.name,
+            teamId: player.teamId ?? 0,
+            name: player.name,
+            pos: player.pos,
+            club: player.club,
+            kgxScore: player.kgxScore,
+            horizon: player.horizon || "Prezent",
+            status: meta.status || "Urmărit live",
+            note: meta.note || "",
           };
+          localStorage.setItem(SHORTLIST_KEY, JSON.stringify(all));
+        },
+        remove(key) {
+          const all = this.getAll();
+          delete all[key];
+          localStorage.setItem(SHORTLIST_KEY, JSON.stringify(all));
+        },
+      };
+
+      function inferHorizon(p) {
+        if (p.horizon) return p.horizon;
+        const age = Number(p.age ?? 24);
+        const mins = Number(p.mins ?? 0);
+        const score = Number(p.kgxScore ?? 60);
+        if (age <= 21) return "Viitor";
+        if (age <= 23 && (mins >= 600 || score >= 70)) return "Prezent & Viitor";
+        return "Prezent";
+      }
+
+      function inferValueIndex(p) {
+        if (typeof p.valueIndex === "number") return p.valueIndex;
+        const score = Number(p.kgxScore ?? 60);
+        const price = Math.max(0.3, Number(p.price ?? 5));
+        const factor = Number(p.leagueFactor ?? 0.8);
+        const age = Number(p.age ?? 24);
+        const bonus = age <= 23 && factor <= 0.82 ? 1.08 : 1.0;
+        return Number(Math.min(100, Math.max(1, ((Math.pow(score, 1.35) / Math.pow(price, 0.55)) * bonus) / 10)).toFixed(1));
+      }
+
+      function enrichPlayers(rawPlayers) {
+        return (Array.isArray(rawPlayers) ? rawPlayers : []).map((p, i) => {
+          const horizon = inferHorizon(p);
+          const valueIndex = inferValueIndex(p);
+          const mins = Number(p.mins ?? 0);
+          const isUndervalued = typeof p.isUndervalued === "boolean"
+            ? p.isUndervalued
+            : Boolean(valueIndex >= 55 && mins >= 360);
+          const duels = Number(p.duels ?? 50);
+          const xg = Number(p.xg ?? 0);
+          const xa = Number(p.xa ?? 0);
+          const progPass = Number(p.progPass ?? 0);
+          const progCarry = Number(p.progCarry ?? progPass * 0.65);
+          const defVal = Number(p.def ?? duels / 35);
+          const kgxScore = Number(p.kgxScore ?? 60);
+
+          return {
+            ...p,
+            id: p.id ?? `p_${i}`,
+            pos: p.pos || "CM",
+            club: p.club || p.team || "Club necunoscut",
+            entityType: p.entityType || "club",
+            horizon,
+            valueIndex,
+            isUndervalued,
+            sampleReliability: p.sampleReliability || (mins >= 1500 ? "Consolidat" : mins >= 540 ? "Moderat" : "Eșantion mic"),
+            tacticalIndices: p.tacticalIndices || {
+              defensive: Number(Math.min(100, duels * 0.8 + defVal * 12).toFixed(1)),
+              attacking: Number(Math.min(100, (xg + xa) * 45 + progPass * 6).toFixed(1)),
+              transition: Number(Math.min(100, (progPass + progCarry) * 9 + kgxScore * 0.35).toFixed(1)),
+            },
+          };
+        });
+      }
+
+      function normalizeTeams(rawData, players) {
+        const map = {};
+        if (rawData && rawData.teams && typeof rawData.teams === "object") {
+          for (const [k, v] of Object.entries(rawData.teams)) {
+            map[String(k)] = { ...v };
+          }
         }
+        for (const p of players) {
+          const key = String(p.teamId ?? p.club);
+          if (!map[key]) {
+            map[key] = {
+              teamId: p.teamId ?? key,
+              name: p.team || p.club || "Echipă",
+              league: p.league || "",
+              entityType: p.entityType || "club",
+              levelFactor: p.leagueFactor ?? 0.85,
+              playStyle: p.playStyle || "possession",
+            };
+          }
+        }
+        return map;
       }
-      return map;
-    }
 
-    function updateKPIs() {
-      const players = dataset.players || [];
-      const teams = Object.keys(dataset.teams || {}).length;
-      const undervalued = players.filter((p) => p.isUndervalued).length;
-      const shortlisted = Object.keys(ShortlistManager.getAll()).length;
+      function filterPlayers(players, filters) {
+        const q = (filters.search || "").trim().toLowerCase();
+        return players.filter((p) => {
+          if (filters.entityType && filters.entityType !== "all" && (p.entityType || "club") !== filters.entityType) {
+            return false;
+          }
+          if (filters.pos && filters.pos !== "ALL" && p.pos !== filters.pos) {
+            return false;
+          }
+          if (filters.horizon && filters.horizon !== "ALL" && p.horizon !== filters.horizon) {
+            return false;
+          }
+          if (filters.onlyUndervalued && !p.isUndervalued) {
+            return false;
+          }
+          if (q) {
+            const hay = `${p.name || ""} ${p.club || ""} ${p.league || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => Number(b.kgxScore ?? 0) - Number(a.kgxScore ?? 0));
+      }
 
-      el("kpiPlayers").textContent = String(players.length);
-      el("kpiTeams").textContent = String(teams);
-      el("kpiUndervalued").textContent = String(undervalued);
-      el("kpiShortlist").textContent = String(shortlisted);
-    }
+      function getReplacements(players, target) {
+        if (Array.isArray(target.similarPlayers) && target.similarPlayers.length > 0) {
+          return target.similarPlayers.map((sp) => ({
+            ...sp,
+            fitScore: Math.max(60, Math.min(99, Math.round(100 - Math.abs((sp.kgxScore ?? 70) - (target.kgxScore ?? 70)) * 2.5))),
+          }));
+        }
+        return players
+          .filter((p) => p.id !== target.id && p.pos === target.pos && (p.entityType || "club") === (target.entityType || "club"))
+          .map((p) => {
+            const diff = Math.abs(Number(p.kgxScore ?? 60) - Number(target.kgxScore ?? 60)) + Math.abs(Number(p.age ?? 24) - Number(target.age ?? 24)) * 0.7;
+            return {
+              ...p,
+              fitScore: Math.max(55, Math.min(99, Math.round(98 - diff * 1.8))),
+            };
+          })
+          .sort((a, b) => b.fitScore - a.fitScore)
+          .slice(0, 4);
+      }
 
-    function populateTeamSelectors() {
-      const scope = el("tacticScope").value;
-      const teamsList = Object.values(dataset.teams || {}).filter(
-        (t) => (t.entityType || "club") === scope
-      );
+      function buildSquad(players, teams, myTeamId, oppTeamId) {
+        const myTeamObj = teams[String(myTeamId)] || {};
+        const oppTeamObj = teams[String(oppTeamId)] || {};
+        const myName = myTeamObj.name || "Echipa mea";
+        const oppName = oppTeamObj.name || "Adversar";
 
-      const mySel = el("myTeamSelect");
-      const oppSel = el("opponentTeamSelect");
+        const myFactor = Number(myTeamObj.levelFactor ?? 0.85);
+        const oppFactor = Number(oppTeamObj.levelFactor ?? 0.85);
+        const oppStyle = oppTeamObj.playStyle || "possession";
 
-      if (!teamsList.length) {
-        mySel.innerHTML = `<option value="">Nicio echipă</option>`;
-        oppSel.innerHTML = `<option value="">Nicio echipă</option>`;
+        let formation = "4-3-3";
+        let approach = "Control echilibrat și progresie organizată pe benzi.";
+        const rationale = [];
+
+        if (oppFactor - myFactor >= 0.08 || oppStyle === "possession") {
+          formation = "5-3-2";
+          approach = "Bloc compact + tranziții rapide pe spațiile lăsate de adversar.";
+          rationale.push(`Adversar identificat: ${oppName} (coeficient nivel ${oppFactor.toFixed(2)}, stil ${oppStyle}).`);
+          rationale.push(`Formație recomandată pentru ${myName}: ${formation} — densitate centrală și ieșiri rapide pe contraatac.`);
+        } else if (myFactor - oppFactor >= 0.06) {
+          formation = "4-2-3-1";
+          approach = "Presing susținut, posesie superioară și creație între linii.";
+          rationale.push(`${myName} are avantaj de nivel (${myFactor.toFixed(2)} vs ${oppFactor.toFixed(2)}).`);
+          rationale.push(`Formație recomandată: ${formation} — dublu pivot pentru echilibru și trei oameni ofensivi de creație.`);
+        } else {
+          rationale.push(`Duel echilibrat între ${myName} și ${oppName}.`);
+          rationale.push(`Formație recomandată: ${formation} — echilibru între presing, tranziție și densitate la mijloc.`);
+        }
+
+        const squadPool = players.filter((p) => String(p.teamId) === String(myTeamId));
+        const pool = squadPool.length >= 11 ? squadPool : players;
+
+        const scored = pool.map((p) => {
+          const ti = p.tacticalIndices || {};
+          const defS = Number(ti.defensive ?? 60);
+          const attS = Number(ti.attacking ?? 60);
+          const trnS = Number(ti.transition ?? 60);
+          const matchFit = formation === "5-3-2"
+            ? Number(p.kgxScore ?? 60) * 0.5 + defS * 0.25 + trnS * 0.25
+            : Number(p.kgxScore ?? 60) * 0.55 + attS * 0.25 + trnS * 0.2;
+          return { ...p, matchFitScore: Number(matchFit.toFixed(1)) };
+        }).sort((a, b) => b.matchFitScore - a.matchFitScore);
+
+        const slots = formation === "5-3-2"
+          ? ["GK", "CB", "CB", "CB", "CM", "CM", "CM", "CM", "CM", "ST", "ST"]
+          : formation === "4-2-3-1"
+          ? ["GK", "CB", "CB", "CB", "CB", "CM", "CM", "CM", "CM", "ST", "ST"]
+          : ["GK", "CB", "CB", "CB", "CB", "CM", "CM", "CM", "ST", "ST", "ST"];
+
+        const usedIds = new Set();
+        const startingXI = [];
+
+        for (const role of slots) {
+          const pick = scored.find((p) => !usedIds.has(p.id) && p.pos === role)
+            || scored.find((p) => !usedIds.has(p.id));
+          if (pick) {
+            usedIds.add(pick.id);
+            startingXI.push({ ...pick, assignedRole: role });
+          }
+        }
+
+        const bench = scored.filter((p) => !usedIds.has(p.id)).slice(0, 7);
+
+        return { formation, myName, oppName, approach, rationale, startingXI, bench };
+      }
+
+      function updateKPIs() {
+        const players = dataset.players || [];
+        const teams = Object.keys(dataset.teams || {}).length;
+        const undervalued = players.filter((p) => p.isUndervalued).length;
+        const shortlisted = Object.keys(ShortlistStore.getAll()).length;
+
+        el("kpiPlayers").textContent = String(players.length);
+        el("kpiTeams").textContent = String(teams);
+        el("kpiUndervalued").textContent = String(undervalued);
+        el("kpiShortlist").textContent = String(shortlisted);
+      }
+
+      function populateTeamSelectors() {
+        const scope = el("tacticScope").value;
+        const list = Object.values(dataset.teams || {}).filter(
+          (t) => (t.entityType || "club") === scope
+        );
+
+        const mySel = el("myTeamSelect");
+        const oppSel = el("opponentTeamSelect");
+
+        if (!list.length) {
+          mySel.innerHTML = `<option value="">Nicio echipă</option>`;
+          oppSel.innerHTML = `<option value="">Nicio echipă</option>`;
+          renderMatchSquad();
+          return;
+        }
+
+        mySel.innerHTML = list
+          .map((t) => `<option value="${t.teamId}">${t.name}${t.league ? ` • ${t.league}` : ""}</option>`)
+          .join("");
+
+        oppSel.innerHTML = list
+          .map((t) => `<option value="${t.teamId}">${t.name}${t.league ? ` • ${t.league}` : ""}</option>`)
+          .join("");
+
+        if (list.length > 1) {
+          oppSel.value = String(list[1].teamId);
+        }
+
         renderMatchSquad();
-        return;
       }
 
-      mySel.innerHTML = teamsList
-        .map((t) => `<option value="${t.teamId}">${t.name}${t.league ? ` • ${t.league}` : ""}</option>`)
-        .join("");
+      function renderMatchSquad() {
+        const myId = el("myTeamSelect").value;
+        const oppId = el("opponentTeamSelect").value;
 
-      oppSel.innerHTML = teamsList
-        .map((t) => `<option value="${t.teamId}">${t.name}${t.league ? ` • ${t.league}` : ""}</option>`)
-        .join("");
+        if (!myId) {
+          el("tacticSummary").innerHTML = `<p class="muted">Nu există echipe disponibile în categoria selectată.</p>`;
+          el("startingXIList").innerHTML = `<p class="muted">Niciun jucător disponibil.</p>`;
+          el("benchList").innerHTML = `<p class="muted">Nicio rezervă disponibilă.</p>`;
+          return;
+        }
 
-      if (scope === "national") {
-        const ro = teamsList.find((t) => (t.name || "").toLowerCase().includes("rom"));
-        const it = teamsList.find((t) => (t.name || "").toLowerCase().includes("ital"));
-        if (ro) mySel.value = String(ro.teamId);
-        if (it) oppSel.value = String(it.teamId);
-      } else if (teamsList.length > 1) {
-        oppSel.value = String(teamsList[1].teamId);
+        const plan = buildSquad(dataset.players || [], dataset.teams || {}, myId, oppId);
+
+        el("tacticSummary").innerHTML = `
+          <div>
+            <span class="badge b-val">Formație recomandată: ${plan.formation}</span>
+            <span class="badge b-pos">${plan.myName} vs ${plan.oppName}</span>
+          </div>
+          <p style="margin: 8px 0 6px;"><strong>Abordare:</strong> ${plan.approach}</p>
+          <ul class="squad-list muted">
+            ${plan.rationale.map((r) => `<li>${r}</li>`).join("")}
+          </ul>
+        `;
+
+        el("startingXIList").innerHTML = plan.startingXI.length
+          ? `<ol class="squad-list">${plan.startingXI
+              .map(
+                (p) => `
+                <li>
+                  <strong>${p.name}</strong>
+                  <span class="badge b-pos">${p.assignedRole}</span>
+                  <span class="muted">Fit: <strong>${p.matchFitScore}</strong> • KGX: ${p.kgxScore} • ${p.horizon}</span>
+                </li>`
+              )
+              .join("")}</ol>`
+          : `<p class="muted">Nu există suficienți jucători pentru Primul 11.</p>`;
+
+        el("benchList").innerHTML = plan.bench.length
+          ? `<ul class="squad-list">${plan.bench
+              .map(
+                (p) => `
+                <li>
+                  <strong>${p.name}</strong>
+                  <span class="badge b-warn">${p.pos}</span>
+                  <span class="muted">Fit: <strong>${p.matchFitScore}</strong> • KGX: ${p.kgxScore} • ${p.horizon}</span>
+                </li>`
+              )
+              .join("")}</ul>`
+          : `<p class="muted">Nicio rezervă disponibilă.</p>`;
       }
 
-      renderMatchSquad();
-    }
-
-    function renderMatchSquad() {
-      const myTeamId = Number(el("myTeamSelect").value);
-      const opponentTeamId = Number(el("opponentTeamSelect").value);
-
-      if (!myTeamId) {
-        el("tacticSummary").innerHTML = `<p class="muted">Nu există echipe disponibile în această categorie.</p>`;
-        el("startingXIList").innerHTML = `<p class="muted">Niciun jucător selectat.</p>`;
-        el("benchList").innerHTML = `<p class="muted">Nicio rezervă disponibilă.</p>`;
-        return;
+      function renderReplacements() {
+        if (!selectedPlayer) return;
+        const matches = getReplacements(dataset.players || [], selectedPlayer);
+        el("replacementsBox").innerHTML = `
+          <h3>Înlocuitori pentru ${selectedPlayer.name} (${selectedPlayer.pos})</h3>
+          ${
+            matches.length
+              ? `<ul class="squad-list">${matches
+                  .map(
+                    (m) => `
+                    <li>
+                      <strong>${m.name}</strong> <span class="muted">(${m.club || "Club"}, ${m.age ?? "?"} ani)</span><br/>
+                      <span class="badge b-val">Fit ${m.fitScore}%</span>
+                      <span class="badge b-hor">${m.horizon || "Prezent"}</span>
+                      <span class="muted">KGX ${m.kgxScore} • Est. €${m.price ?? "?"}M</span>
+                    </li>`
+                  )
+                  .join("")}</ul>`
+              : `<p class="muted">Nu s-au găsit alternative similare pe acest post.</p>`
+          }
+        `;
       }
 
-      const plan = buildMatchSquad({
-        players: dataset.players || [],
-        myTeamId,
-        opponentTeamId,
-        teams: dataset.teams || {},
+      function renderShortlist() {
+        const items = Object.values(ShortlistStore.getAll());
+        updateKPIs();
+
+        if (!items.length) {
+          el("shortlistItems").innerHTML = `<p class="muted">Niciun jucător salvat încă în shortlist.</p>`;
+          return;
+        }
+
+        el("shortlistItems").innerHTML = items
+          .map(
+            (it) => `
+            <div style="border-bottom: 1px solid var(--border); padding: 9px 0; display: flex; justify-content: space-between; gap: 10px;">
+              <div>
+                <strong>${it.name}</strong>
+                <span class="badge b-pos">${it.pos}</span>
+                <span class="badge b-val">${it.status}</span>
+                <div class="muted">${it.club} • KGX ${it.kgxScore} • ${it.horizon}</div>
+                <div style="margin-top: 4px; font-size: 0.85rem;">${it.note || "Fără notiță"}</div>
+              </div>
+              <button type="button" class="btn-ghost" data-remove-key="${it.key}">Șterge</button>
+            </div>`
+          )
+          .join("");
+
+        el("shortlistItems").querySelectorAll("[data-remove-key]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            ShortlistStore.remove(btn.dataset.removeKey);
+            renderShortlist();
+          });
+        });
+      }
+
+      function renderTable() {
+        currentFilteredPlayers = filterPlayers(dataset.players || [], {
+          entityType: el("filterEntity").value,
+          pos: el("filterPos").value,
+          horizon: el("filterHorizon").value,
+          onlyUndervalued: el("filterUndervalued").checked,
+          search: el("filterSearch").value,
+        }).slice(0, 80);
+
+        const tbody = el("playersTableBody");
+        if (!currentFilteredPlayers.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="muted">Nu există jucători care să corespundă filtrelor.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = currentFilteredPlayers
+          .map((p, idx) => {
+            const contrib90 = (Number(p.xg ?? 0) + Number(p.xa ?? 0)).toFixed(2);
+            return `
+              <tr>
+                <td class="player-cell">
+                  <strong>${p.name}</strong>
+                  ${p.isUndervalued ? `<span class="badge b-val">Subevaluat</span>` : ""}
+                  <div class="muted">${p.club} • ${p.mins ?? 0}' (${p.sampleReliability})</div>
+                </td>
+                <td><span class="badge b-pos">${p.pos}</span></td>
+                <td><span class="score-pill">${p.kgxScore}</span></td>
+                <td>€${p.price ?? "—"}M</td>
+                <td>${contrib90}</td>
+                <td><span class="badge b-hor">${p.horizon}</span></td>
+                <td>
+                  <button type="button" class="btn-ghost" data-rep-idx="${idx}">Înlocuitori</button>
+                  <button type="button" class="btn-ghost" data-save-idx="${idx}">Shortlist</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+
+        tbody.querySelectorAll("[data-rep-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedPlayer = currentFilteredPlayers[Number(btn.dataset.repIdx)];
+            renderReplacements();
+          });
+        });
+
+        tbody.querySelectorAll("[data-save-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = currentFilteredPlayers[Number(btn.dataset.saveIdx)];
+            const note = prompt(
+              `Notiță scouting / profil psihologic pentru ${p.name}:`,
+              "Urmărit pentru selecție / transfer"
+            ) ?? "";
+            ShortlistStore.save(p, { status: "Urmărit live", note });
+            renderShortlist();
+          });
+        });
+      }
+
+      function setupNavigation() {
+        const sections = document.querySelectorAll("main > section[data-section]");
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            const view = btn.dataset.view;
+            sections.forEach((sec) => {
+              if (view === "all" || sec.dataset.section === view) {
+                sec.classList.remove("hidden");
+              } else {
+                sec.classList.add("hidden");
+              }
+            });
+          });
+        });
+      }
+
+      async function init() {
+        setupNavigation();
+        updateKPIs();
+        populateTeamSelectors();
+        renderTable();
+        renderShortlist();
+
+        try {
+          const res = await fetch(`./players.json?v=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const raw = await res.json();
+          const players = enrichPlayers(raw.players);
+          const teams = normalizeTeams(raw, players);
+
+          dataset = {
+            updatedAt: raw.updatedAt || "",
+            players,
+            teams,
+          };
+
+          el("metaInfo").textContent =
+            `Ultima actualizare: ${dataset.updatedAt || "N/A"} • ${players.length} jucători • ${Object.keys(teams).length} echipe`;
+          el("emptyNotice").classList.toggle("hidden", players.length > 0);
+        } catch (err) {
+          el("metaInfo").textContent = `players.json indisponibil (${err.message || "eroare"})`;
+          el("emptyNotice").classList.remove("hidden");
+        }
+
+        updateKPIs();
+        populateTeamSelectors();
+        renderTable();
+        renderShortlist();
+      }
+
+      el("tacticScope").addEventListener("change", populateTeamSelectors);
+      el("myTeamSelect").addEventListener("change", renderMatchSquad);
+      el("opponentTeamSelect").addEventListener("change", renderMatchSquad);
+      el("buildSquadBtn").addEventListener("click", renderMatchSquad);
+
+      ["filterEntity", "filterPos", "filterHorizon", "filterUndervalued", "filterSearch"].forEach((id) => {
+        el(id).addEventListener("input", renderTable);
+        el(id).addEventListener("change", renderTable);
       });
 
-      el("tacticSummary").innerHTML = `
-        <div>
-          <span class="badge b-val">Formație recomandată: ${plan.formation}</span>
-          <span class="badge b-pos">${plan.myTeam} vs ${plan.opponentTeam}</span>
-        </div>
-        <p style="margin: 8px 0 6px;"><strong>Abordare:</strong> ${plan.approach}</p>
-        <ul class="squad-list muted">
-          ${plan.rationale.map((item) => `<li>${item}</li>`).join("")}
-        </ul>
-      `;
-
-      el("startingXIList").innerHTML = plan.startingXI.length
-        ? `<ol class="squad-list">${plan.startingXI
-            .map(
-              (p) => `
-              <li>
-                <strong>${p.name}</strong>
-                
+      init();
+    })();
+  </script>
+</body>
+</html>
