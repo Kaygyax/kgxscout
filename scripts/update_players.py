@@ -6,7 +6,7 @@ import requests
 
 API_KEY = os.environ.get("FOOTBALL_API_KEY", "").strip()
 BASE_URL = "https://v3.football.api-sports.io"
-SEASON = 2026  # Schimbă în 2026 dacă ai sezonul 2026/2027 activ în planul tău API-Football
+SEASON = 2024  # Schimbă în 2026 dacă ai sezonul 2026/2027 activ în planul tău API-Football
 
 # Listă de cluburi (team_id: (nume_scurt, liga, coeficient_liga))
 # Poți adăuga oricâte echipe dorești folosind ID-urile lor din API-Football
