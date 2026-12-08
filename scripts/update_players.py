@@ -74,7 +74,7 @@ def map_pos(api_pos: str) -> str:
 
 
 def fetch_from_api_football(api_key: str):
-    params = urllib.parse.urlencode({"league": "283", "season": "2025", "page": "1"})
+    params = urllib.parse.urlencode({"league": "283", "season": "2024", "page": "1"})
     url = f"https://v3.football.api-sports.io/players?{params}"
     req = urllib.request.Request(
         url,
