@@ -6,23 +6,39 @@ import requests
 
 API_KEY = os.environ.get("FOOTBALL_API_KEY", "").strip()
 BASE_URL = "https://v3.football.api-sports.io"
-SEASON = 2024  # Schimbă în 2026 dacă ai sezonul 2026/2027 activ în planul tău API-Football
+SEASON = 2024  # Planul Free API-Football suportă sezoanele 2022–2024
 
-# Listă de cluburi (team_id: (nume_scurt, liga, coeficient_liga))
-# Poți adăuga oricâte echipe dorești folosind ID-urile lor din API-Football
-TEAMS_TO_FETCH = {
-    50: ("Manchester City", "Premier League", 1.00),
-    40: ("Liverpool", "Premier League", 1.00),
-    42: ("Arsenal", "Premier League", 1.00),
-    529: ("FC Barcelona", "La Liga", 0.96),
-    541: ("Real Madrid", "La Liga", 0.96),
-    505: ("Inter", "Serie A", 0.94),
-    157: ("Bayern München", "Bundesliga", 0.93),
-    85: ("Paris Saint Germain", "Ligue 1", 0.90),
-    559: ("FCSB", "Liga 1 RO", 0.58),
-    2582: ("Dinamo București", "Liga 1 RO", 0.55),
-    2577: ("CFR Cluj", "Liga 1 RO", 0.56),
-    2585: ("Universitatea Craiova", "Liga 1 RO", 0.56),
+# Cluburi: team_id: (nume_scurt, liga, coeficient_liga, stil_joc)
+# stil_joc: "possession" | "structured_block" | "high_press" | "direct_transition"
+CLUB_TEAMS_TO_FETCH = {
+    50: ("Manchester City", "Premier League", 1.00, "possession"),
+    40: ("Liverpool", "Premier League", 1.00, "high_press"),
+    42: ("Arsenal", "Premier League", 1.00, "possession"),
+    529: ("FC Barcelona", "La Liga", 0.96, "possession"),
+    541: ("Real Madrid", "La Liga", 0.96, "direct_transition"),
+    505: ("Inter", "Serie A", 0.94, "structured_block"),
+    157: ("Bayern München", "Bundesliga", 0.93, "high_press"),
+    85: ("Paris Saint Germain", "Ligue 1", 0.90, "possession"),
+    559: ("FCSB", "Liga 1 RO", 0.58, "possession"),
+    2582: ("Dinamo București", "Liga 1 RO", 0.55, "structured_block"),
+    2577: ("CFR Cluj", "Liga 1 RO", 0.56, "structured_block"),
+    2585: ("Universitatea Craiova", "Liga 1 RO", 0.56, "direct_transition"),
+}
+
+# Echipe naționale: team_id: (nume_nationala, confederatie_sau_grupa, coeficient_nivel, stil_joc)
+NATIONAL_TEAMS_TO_FETCH = {
+    1529: ("România", "UEFA / Naționale", 0.78, "structured_block"),
+    768: ("Italia", "UEFA / Naționale", 0.96, "possession"),
+    2: ("Franța", "UEFA / Naționale", 0.99, "direct_transition"),
+    9: ("Spania", "UEFA / Naționale", 0.99, "possession"),
+    25: ("Germania", "UEFA / Naționale", 0.97, "high_press"),
+    10: ("Anglia", "UEFA / Naționale", 0.97, "possession"),
+    27: ("Portugalia", "UEFA / Naționale", 0.96, "possession"),
+    1118: ("Belgia", "UEFA / Naționale", 0.92, "direct_transition"),
+    1114: ("Olanda", "UEFA / Naționale", 0.94, "high_press"),
+    26: ("Argentina", "CONMEBOL / Naționale", 0.99, "possession"),
+    6: ("Brazilia", "CONMEBOL / Naționale", 0.97, "direct_transition"),
+    767: ("Croația", "UEFA / Naționale", 0.90, "possession"),
 }
 
 POS_MAP = {
@@ -43,7 +59,15 @@ def api_get(endpoint: str, params: dict) -> dict:
     return data
 
 
-def compute_kgx_score(pos: str, age: int, mins: int, goals: int, assists: int, rating: float, league_factor: float) -> float:
+def compute_kgx_score(
+    pos: str,
+    age: int,
+    mins: int,
+    goals: int,
+    assists: int,
+    rating: float,
+    league_factor: float,
+) -> float:
     per90_contrib = ((goals + assists) / max(mins, 90)) * 90.0
     base_rating = rating if rating > 0 else 6.5
     raw_perf = (base_rating * 10.5) + (per90_contrib * 18.0)
@@ -66,7 +90,72 @@ def estimate_price(kgx_score: float, age: int, league_factor: float) -> float:
     return round(max(0.3, min(140.0, base)), 1)
 
 
-def fetch_team_roster(team_id: int, team_name: str, league_name: str, league_factor: float) -> list:
+def classify_horizon(age: int, mins: int, kgx_score: float) -> str:
+    if age <= 21:
+        return "Viitor"
+    if age <= 23 and (mins >= 600 or kgx_score >= 70):
+        return "Prezent & Viitor"
+    return "Prezent"
+
+
+def classify_sample_reliability(mins: int) -> str:
+    if mins >= 1500:
+        return "Consolidat"
+    if mins >= 540:
+        return "Moderat"
+    return "Eșantion mic"
+
+
+def compute_value_index(kgx_score: float, price: float, age: int, league_factor: float) -> float:
+    safe_price = max(price, 0.3)
+    under_the_radar_bonus = 1.08 if (age <= 23 and league_factor <= 0.78) else 1.0
+    raw_index = ((kgx_score ** 1.35) / (safe_price ** 0.55)) * under_the_radar_bonus / 10.0
+    return round(min(100.0, max(1.0, raw_index)), 1)
+
+
+def attach_similar_players(players: list) -> None:
+    for p in players:
+        candidates = []
+        for other in players:
+            if other.get("id") == p.get("id") and other.get("teamId") == p.get("teamId"):
+                continue
+            if other.get("pos") != p.get("pos"):
+                continue
+            if other.get("entityType") != p.get("entityType"):
+                continue
+
+            score_diff = abs((p.get("kgxScore") or 0) - (other.get("kgxScore") or 0))
+            contrib_diff = abs(
+                ((p.get("xg") or 0) + (p.get("xa") or 0))
+                - ((other.get("xg") or 0) + (other.get("xa") or 0))
+            ) * 15.0
+            prog_diff = abs((p.get("progPass") or 0) - (other.get("progPass") or 0)) * 2.0
+            similarity_distance = score_diff + contrib_diff + prog_diff
+            candidates.append((similarity_distance, other))
+
+        candidates.sort(key=lambda x: x[0])
+        p["similarPlayers"] = [
+            {
+                "id": item.get("id"),
+                "name": item.get("name"),
+                "club": item.get("club"),
+                "age": item.get("age"),
+                "kgxScore": item.get("kgxScore"),
+                "price": item.get("price"),
+                "horizon": item.get("horizon"),
+            }
+            for _, item in candidates[:3]
+        ]
+
+
+def fetch_roster(
+    team_id: int,
+    team_name: str,
+    group_or_league: str,
+    level_factor: float,
+    entity_type: str = "club",
+    play_style: str = "possession",
+) -> list:
     players_out = []
     page = 1
 
@@ -105,29 +194,51 @@ def fetch_team_roster(team_id: int, team_name: str, league_name: str, league_fac
             duels_pct = round((duels_won / duels_total) * 100, 1) if duels_total > 0 else 50.0
             key_passes = passes_data.get("key") or 0
             prog_pass = round((key_passes / max(mins, 90)) * 90, 2)
+            xg_90 = round((goals / max(mins, 90)) * 90, 2)
+            xa_90 = round((assists / max(mins, 90)) * 90, 2)
+            prog_carry = round(prog_pass * 0.65, 2)
+            def_metric = round(duels_pct / 35.0, 2)
 
-            kgx_score = compute_kgx_score(pos, age, mins, goals, assists, rating, league_factor)
-            price = estimate_price(kgx_score, age, league_factor)
+            kgx_score = compute_kgx_score(pos, age, mins, goals, assists, rating, level_factor)
+            price = estimate_price(kgx_score, age, level_factor)
+            horizon = classify_horizon(age, mins, kgx_score)
+            sample_reliability = classify_sample_reliability(mins)
+            value_index = compute_value_index(kgx_score, price, age, level_factor)
+
+            defensive_index = round(min(100.0, duels_pct * 0.8 + def_metric * 12.0), 1)
+            attacking_index = round(min(100.0, (xg_90 + xa_90) * 45.0 + prog_pass * 6.0), 1)
+            transition_index = round(min(100.0, (prog_pass + prog_carry) * 9.0 + kgx_score * 0.35), 1)
 
             players_out.append({
                 "id": p.get("id"),
                 "name": p.get("name"),
+                "entityType": entity_type,
                 "teamId": team_id,
                 "team": team_name,
-                "league": league_name,
-                "club": f"{team_name} ({league_name})",
+                "league": group_or_league,
+                "club": f"{team_name} ({group_or_league})",
+                "playStyle": play_style,
                 "pos": pos,
                 "age": age,
-                "leagueFactor": league_factor,
+                "leagueFactor": level_factor,
                 "mins": mins,
-                "xg": round((goals / max(mins, 90)) * 90, 2),
-                "xa": round((assists / max(mins, 90)) * 90, 2),
+                "xg": xg_90,
+                "xa": xa_90,
                 "progPass": prog_pass,
-                "progCarry": round(prog_pass * 0.65, 2),
-                "def": round(duels_pct / 35.0, 2),
+                "progCarry": prog_carry,
+                "def": def_metric,
                 "duels": duels_pct,
                 "kgxScore": kgx_score,
                 "price": price,
+                "valueIndex": value_index,
+                "isUndervalued": bool(value_index >= 55.0 and mins >= 360),
+                "horizon": horizon,
+                "sampleReliability": sample_reliability,
+                "tacticalIndices": {
+                    "defensive": defensive_index,
+                    "attacking": attacking_index,
+                    "transition": transition_index,
+                },
             })
 
         paging = data.get("paging", {})
@@ -145,22 +256,66 @@ def main():
         raise RuntimeError("Lipsește variabila de mediu FOOTBALL_API_KEY.")
 
     all_players = []
-    for team_id, (team_name, league_name, league_factor) in TEAMS_TO_FETCH.items():
-        print(f"Extragem lotul pentru {team_name} ({league_name})...")
-        roster = fetch_team_roster(team_id, team_name, league_name, league_factor)
+    teams_meta = {}
+
+    for team_id, (team_name, league_name, league_factor, play_style) in CLUB_TEAMS_TO_FETCH.items():
+        print(f"[CLUB] Extragem lotul pentru {team_name} ({league_name})...")
+        roster = fetch_roster(
+            team_id,
+            team_name,
+            league_name,
+            league_factor,
+            entity_type="club",
+            play_style=play_style,
+        )
         print(f"  -> {len(roster)} jucători extrași.")
         all_players.extend(roster)
+        teams_meta[str(team_id)] = {
+            "teamId": team_id,
+            "name": team_name,
+            "league": league_name,
+            "entityType": "club",
+            "levelFactor": league_factor,
+            "playStyle": play_style,
+            "playerCount": len(roster),
+        }
         time.sleep(0.4)
+
+    for team_id, (nat_name, group_name, level_factor, play_style) in NATIONAL_TEAMS_TO_FETCH.items():
+        print(f"[NAȚIONALĂ] Extragem lotul pentru {nat_name}...")
+        roster = fetch_roster(
+            team_id,
+            nat_name,
+            group_name,
+            level_factor,
+            entity_type="national",
+            play_style=play_style,
+        )
+        print(f"  -> {len(roster)} jucători extrași.")
+        all_players.extend(roster)
+        teams_meta[str(team_id)] = {
+            "teamId": team_id,
+            "name": nat_name,
+            "league": group_name,
+            "entityType": "national",
+            "levelFactor": level_factor,
+            "playStyle": play_style,
+            "playerCount": len(roster),
+        }
+        time.sleep(0.4)
+
+    attach_similar_players(all_players)
 
     output = {
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "teams": teams_meta,
         "players": all_players,
     }
 
     with open("players.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print(f"Salvat players.json cu {len(all_players)} jucători din {len(TEAMS_TO_FETCH)} cluburi.")
+    print(f"Salvat players.json cu {len(all_players)} jucători din {len(teams_meta)} echipe (cluburi + naționale).")
 
 
 if __name__ == "__main__":
