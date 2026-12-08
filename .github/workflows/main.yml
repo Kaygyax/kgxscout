@@ -27,6 +27,7 @@ jobs:
 
       - name: Ruleaza scriptul de actualizare
         env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
           FOOTBALL_API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
         run: python scripts/update_players.py
 
