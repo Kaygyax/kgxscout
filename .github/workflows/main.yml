@@ -14,16 +14,20 @@ jobs:
     steps:
       - name: Descarca codul repository-ului
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Instaleaza Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      - name: Instaleaza dependentele Python
+        run: pip install requests
+
       - name: Ruleaza scriptul de actualizare
         env:
           FOOTBALL_API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
-          PLAYERS_SOURCE_URL: ${{ secrets.PLAYERS_SOURCE_URL }}
         run: python scripts/update_players.py
 
       - name: Salveaza modificarile in repository
@@ -34,4 +38,6 @@ jobs:
           if ! git diff --staged --quiet; then
             git commit -m "chore: actualizare automata players.json"
             git push
+          else
+            echo "Nu exista modificari noi in players.json."
           fi
