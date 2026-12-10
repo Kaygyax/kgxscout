@@ -162,12 +162,12 @@
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr;
-      gap: 20px;
-      align-items: start;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 22px;
+      align-items: center;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 980px) {
       .hero-grid {
         grid-template-columns: 1fr;
       }
@@ -207,39 +207,20 @@
       gap: 10px;
     }
 
-    .subdomain-box {
+    .showcase-media {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 16px;
-      display: grid;
-      gap: 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
     }
 
-    .subdomain-box-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--sky);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .subdomain-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: rgba(6, 10, 17, 0.55);
-      border: 1px solid rgba(34, 52, 77, 0.8);
-      font-size: 0.82rem;
-    }
-
-    .subdomain-host {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: #e2e8f0;
-      font-size: 0.78rem;
+    .showcase-media img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 410px;
+      object-fit: cover;
     }
 
     .meta-pill {
@@ -393,12 +374,6 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
       gap: 16px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
     }
 
     .grid-4 {
@@ -582,36 +557,12 @@
           </div>
         </div>
 
-        <div class="subdomain-box">
-          <div class="subdomain-box-title">Arhitectură Subdomenii KGXScout</div>
-          <div class="subdomain-item">
-            <div>
-              <strong>Acasă (Hub Principal)</strong><br />
-              <span class="subdomain-host">kgxscout.com</span>
-            </div>
-            <button type="button" class="btn-ghost" data-open-sub="all">Deschide</button>
-          </div>
-          <div class="subdomain-item">
-            <div>
-              <strong>Modul Tactic &amp; Adversari</strong><br />
-              <span class="subdomain-host">tactics.kgxscout.com</span>
-            </div>
-            <button type="button" class="btn-ghost" data-open-sub="tactics">Deschide</button>
-          </div>
-          <div class="subdomain-item">
-            <div>
-              <strong>Radar Scouting &amp; ROI</strong><br />
-              <span class="subdomain-host">radar.kgxscout.com</span>
-            </div>
-            <button type="button" class="btn-ghost" data-open-sub="scouting">Deschide</button>
-          </div>
-          <div class="subdomain-item">
-            <div>
-              <strong>Algoritm &amp; B2B</strong><br />
-              <span class="subdomain-host">metodologie.kgxscout.com</span>
-            </div>
-            <button type="button" class="btn-ghost" data-open-sub="methodology">Deschide</button>
-          </div>
+        <div class="showcase-media">
+          <img
+            id="heroShowcaseImg"
+            src="./kgx-banner.jpg"
+            alt="KGX Scout — Football Analytics & Mathematics"
+          />
         </div>
       </div>
 
@@ -898,6 +849,24 @@
       let currentFilteredPlayers = [];
 
       const el = (id) => document.getElementById(id);
+
+      function setupShowcaseImageFallback() {
+        const img = el("heroShowcaseImg");
+        if (!img) return;
+        const fallbacks = [
+          "./kgx-banner.jpg",
+          "./Gemini_Generated_Image.jpeg",
+          "./Gemini_Generated_Image.jpg",
+          "https://kgxscout.com/kgx-banner.jpg",
+        ];
+        let idx = 0;
+        img.addEventListener("error", () => {
+          idx += 1;
+          if (idx < fallbacks.length) {
+            img.src = fallbacks[idx];
+          }
+        });
+      }
 
       const ShortlistStore = {
         getAll() {
@@ -1383,7 +1352,6 @@
           b.classList.toggle("active", b.dataset.view === view);
         });
 
-        // Pagini dedicate singulare: Asistent Tactic, Radar Scouting sau Metodologie & Clienți
         if (view === "tactics" || view === "scouting" || view === "methodology") {
           if (hero) hero.classList.add("hidden");
           sections.forEach((sec) => {
@@ -1397,7 +1365,6 @@
           return;
         }
 
-        // Prima pagină ("Acasă"): doar secțiunea principală (Hero + Arhitectură + KPI)
         if (hero) hero.classList.remove("hidden");
         sections.forEach((sec) => {
           sec.classList.add("hidden");
@@ -1406,29 +1373,8 @@
       }
 
       function navigateToView(view) {
-        if (view === "tactics" || view === "scouting" || view === "methodology") {
-          pushViewUrl(view);
-          applyActiveView(view);
-          return;
-        }
-
-        const targetUrl = SUBDOMAIN_URLS[view];
-        if (!targetUrl) {
-          pushViewUrl("all");
-          applyActiveView("all");
-          return;
-        }
-
-        const targetHost = new URL(targetUrl).hostname.toLowerCase();
-        const currentHost = window.location.hostname.toLowerCase();
-
-        if (currentHost === targetHost) {
-          pushViewUrl("all");
-          applyActiveView("all");
-          return;
-        }
-
-        window.location.href = targetUrl;
+        pushViewUrl(view);
+        applyActiveView(view);
       }
 
       function setupNavigation() {
@@ -1443,10 +1389,6 @@
 
         document.querySelectorAll(".nav-btn").forEach((btn) => {
           btn.addEventListener("click", () => navigateToView(btn.dataset.view));
-        });
-
-        document.querySelectorAll("[data-open-sub]").forEach((btn) => {
-          btn.addEventListener("click", () => navigateToView(btn.dataset.openSub));
         });
 
         document.querySelectorAll("[data-open-radar]").forEach((btn) => {
@@ -1514,6 +1456,7 @@
       }
 
       async function init() {
+        setupShowcaseImageFallback();
         setupNavigation();
         setupLeadForm();
         updateKPIs();
