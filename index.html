@@ -488,6 +488,21 @@
       color: #6ee7b7;
     }
 
+    .code-block {
+      background: #070c15;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      overflow-x: auto;
+      max-height: 520px;
+      margin: 0;
+      white-space: pre;
+    }
+
     .alert-banner {
       border: 1px solid rgba(245, 158, 11, 0.45);
       background: rgba(245, 158, 11, 0.1);
@@ -553,7 +568,7 @@
           <div class="hero-actions">
             <button type="button" class="btn-primary" data-open-radar="true">Deschide Radar Scouting</button>
             <button type="button" class="btn-secondary" data-open-tactics="true">Deschide Asistentul Tactic</button>
-            <button type="button" class="btn-secondary" data-open-methodology="true">Soluții pentru Cluburi &amp; Agenți</button>
+            <button type="button" class="btn-secondary" data-open-methodology="true">Algoritm &amp; Metodologie</button>
           </div>
         </div>
 
@@ -749,85 +764,177 @@
     <section id="methodologySection" class="panel hidden" data-section="methodology">
       <div class="section-header">
         <div>
-          <h2>Valoare pentru Clienți &amp; Metodologie KGXScout</h2>
-          <p>Cum sprijină platforma deciziile de business, recrutare, antrenament și reprezentare în fotbalul modern.</p>
+          <h2>KGXScoutAlgorithm — Modelul Matematic &amp; Simulatorul Alpha Value</h2>
+          <p>
+            Implementarea oficială a algoritmului de scouting: normalizare Z-Score pe post, multiplicatori de ligă (Elo), creștere/vârstă, fiabilitate medicală și raport Calitate / Preț (<code>Alpha_Value</code>).
+          </p>
         </div>
-        <span class="badge b-hor">metodologie.kgxscout.com</span>
+        <span class="badge b-hor">KGXScoutAlgorithm • Python &amp; Live Engine</span>
       </div>
 
-      <div class="grid-4" style="margin-bottom: 20px;">
-        <div class="subcard">
-          <span class="badge b-val">Cluburi &amp; Conducere</span>
-          <h3>Recrutare Eficientă</h3>
-          <p class="muted">
-            Reduce riscul transferurilor costisitoare prin filtrarea jucătorilor cu profil compatibil și potențial ridicat de creștere.
-          </p>
-        </div>
-        <div class="subcard">
-          <span class="badge b-warn">Patroni &amp; Investitori</span>
-          <h3>ROI &amp; Conservare Capital</h3>
-          <p class="muted">
-            Identifică activele pe orizontul <em>Prezent &amp; Viitor</em> sau <em>Viitor</em> cu potențial de apreciere și eficiență bugetară.
-          </p>
-        </div>
-        <div class="subcard">
-          <span class="badge b-pos">Antrenori &amp; Staff</span>
-          <h3>Pregătire de Meci</h3>
-          <p class="muted">
-            Generează rapid structuri tactice, Primul 11 și variante de pe bancă adaptate stilului și nivelului adversarului.
-          </p>
-        </div>
-        <div class="subcard">
-          <span class="badge b-hor">Agenți &amp; Vânzări</span>
-          <h3>Argumente Obiective</h3>
-          <p class="muted">
-            Sprijină prezentarea jucătorilor și identificarea de înlocuitori sau oportunități de piață pe baza indicatorilor.
-          </p>
-        </div>
+      <div class="controls">
+        <label class="field">
+          Sursă date rulare
+          <select id="algoDataSource">
+            <option value="sample">Sample Data (3 jucători din model)</option>
+            <option value="live">Date Live din players.json</option>
+          </select>
+        </label>
+
+        <label class="field">
+          Target League Elo
+          <input type="number" id="algoTargetElo" value="1850" min="1000" max="2200" step="10" style="width: 115px;" />
+        </label>
+
+        <label class="field">
+          Pondere VAEP
+          <input type="number" id="algoWeightVaep" value="0.45" min="0" max="1" step="0.05" style="width: 95px;" />
+        </label>
+
+        <label class="field">
+          Pondere Progression
+          <input type="number" id="algoWeightProg" value="0.30" min="0" max="1" step="0.05" style="width: 95px;" />
+        </label>
+
+        <label class="field">
+          Pondere Pressure
+          <input type="number" id="algoWeightPress" value="0.25" min="0" max="1" step="0.05" style="width: 95px;" />
+        </label>
+
+        <label class="field">
+          &nbsp;
+          <button type="button" class="btn-primary" id="runAlgoBtn">Rulează Modelul KGX</button>
+        </label>
       </div>
 
       <div class="grid-2">
         <div class="subcard">
-          <h3>Principiile Metodologiei</h3>
-          <ul class="squad-list muted">
-            <li><strong>Scor KGX &amp; Context:</strong> Combinația dintre randament, post și nivelul competiției oferă o bază comparabilă între profiluri.</li>
-            <li><strong>Orizont &amp; Subevaluare:</strong> Separă nevoia imediată de lot de investițiile pe termen mediu și lung.</li>
-            <li><strong>Factorul Uman Rămâne Decisiv:</strong> Datele scurtează lista, iar analiza video, caracterul jucătorului și contextul vestiarului închid decizia.</li>
-          </ul>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Rezultate Model (<code>run_scouting_model</code>)</h3>
+            <span class="badge b-val" id="algoResultBadge">3 jucători evaluați</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Player Name</th>
+                  <th>Post</th>
+                  <th>Vârstă</th>
+                  <th>Valoare Piață</th>
+                  <th>League Factor</th>
+                  <th>Age Factor</th>
+                  <th>KGX_Score</th>
+                  <th>Alpha_Value</th>
+                </tr>
+              </thead>
+              <tbody id="algoResultsBody"></tbody>
+            </table>
+          </div>
         </div>
 
-        <div class="subcard" id="demoCard">
-          <h3>Solicită Prezentare / Raport Personalizat</h3>
-          <p class="muted">Lasă datele de contact pentru o discuție despre rapoarte de scouting, analiză de lot sau parteneriate.</p>
-          <form id="leadForm" style="display: grid; gap: 10px; margin-top: 10px;">
-            <div class="grid-2" style="gap: 10px;">
-              <label class="field">
-                Nume / Organizație
-                <input type="text" id="leadName" required placeholder="Ex: Club / Agenție / Nume" />
-              </label>
-              <label class="field">
-                Rol
-                <select id="leadRole">
-                  <option value="Club / Director Sportiv">Club / Director Sportiv</option>
-                  <option value="Patron / Investitor">Patron / Investitor</option>
-                  <option value="Antrenor / Staff Tehnic">Antrenor / Staff Tehnic</option>
-                  <option value="Agent / Intermediar">Agent / Intermediar</option>
-                </select>
-              </label>
-            </div>
-            <label class="field">
-              Email sau Telefon de contact
-              <input type="text" id="leadContact" required placeholder="contact@exemplu.com" />
-            </label>
-            <label class="field">
-              Obiectiv / Posturi / Piețe vizate
-              <textarea id="leadNotes" rows="2" placeholder="Ex: căutăm atacanți/mijlocași subevaluați sau analiză de lot..."></textarea>
-            </label>
-            <div>
-              <button type="submit" class="btn-primary">Trimite Solicitarea</button>
-            </div>
-          </form>
-          <div id="leadFeedback" class="success-banner hidden"></div>
+        <div class="subcard">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <h3 style="margin: 0;">Cod Sursă Python (<code>KGXScoutAlgorithm</code>)</h3>
+            <button type="button" class="btn-ghost" id="copyPythonBtn">Copiază codul Python</button>
+          </div>
+          <pre class="code-block" id="pythonSourceCode">import numpy as np
+import pandas as pd
+
+class KGXScoutAlgorithm:
+    def __init__(self, target_league_elo=1850):
+        # 1850 este media aproximativă Elo pentru un campionat de top (ex: Premier League / Bundesliga)
+        self.target_elo = target_league_elo
+
+    def calculate_league_factor(self, current_league_elo, k=1.5):
+        """Ajustează performanța în funcție de dificultatea campionatului."""
+        return (current_league_elo / self.target_elo) ** k
+
+    def calculate_age_multiplier(self, age, recent_growth_rate):
+        """
+        Oferă bonus jucătorilor tineri care au o pantă ascendentă a performanței.
+        recent_growth_rate: ex. 0.15 pentru o creștere de 15% în ultimele 6 luni.
+        """
+        if age >= 25:
+            return 1.0
+        age_gap = 25 - age
+        return 1.0 + (0.04 * age_gap) * (1 + max(0, recent_growth_rate))
+
+    def compute_z_score(self, series):
+        """Normalizează statisticile față de media jucătorilor de pe același post."""
+        std = series.std()
+        if std == 0:
+            return 0
+        return (series - series.mean()) / std
+
+    def run_scouting_model(self, df, weights=None):
+        """
+        df trebuie să conțină coloanele:
+        ['player_name', 'position', 'age', 'market_value_eur', 'league_elo',
+         'vaep_per_90', 'progressive_actions_90', 'defensive_pressure_90', 
+         'injury_days_last_year', 'growth_rate']
+        """
+        if weights is None:
+            # Ponderi implicite (se pot personaliza pe site în funcție de post!)
+            weights = {'vaep': 0.45, 'progression': 0.30, 'pressure': 0.25}
+
+        # 1. Filtrare preliminară (minim 600 minute jucate și risc scăzut de accidentare)
+        df = df[df['minutes_played'] >= 600].copy()
+        
+        # 2. Calcul Z-Scores pe fiecare post în parte
+        for col in ['vaep_per_90', 'progressive_actions_90', 'defensive_pressure_90']:
+            df[f'{col}_z'] = df.groupby('position')[col].transform(self.compute_z_score)
+
+        # 3. Scor brut ponderat
+        df['raw_skill'] = (
+            weights['vaep'] * df['vaep_per_90_z'] +
+            weights['progression'] * df['progressive_actions_90_z'] +
+            weights['pressure'] * df['defensive_pressure_90_z']
+        )
+
+        # 4. Aplicarea multiplicatorilor de context (Ligă + Vârstă + Sănătate)
+        df['league_factor'] = df['league_elo'].apply(self.calculate_league_factor)
+        df['age_factor'] = df.apply(lambda r: self.calculate_age_multiplier(r['age'], r['growth_rate']), axis=1)
+        
+        # Penalizare pentru istoricul de accidentări (Reliability Score)
+        df['reliability'] = np.exp(-0.003 * df['injury_days_last_year'])
+
+        # 5. KGX Score final (scalat 0 - 100)
+        raw_total = df['raw_skill'] * df['league_factor'] * df['age_factor'] * df['reliability']
+        
+        # Scalare Min-Max sigură către intervalul 50 - 99
+        min_val, max_val = raw_total.min(), raw_total.max()
+        df['KGX_Score'] = 50 + 49 * (raw_total - min_val) / (max_val - min_val)
+
+        # 6. Alpha Value (Raport Calitate / Preț pentru identificarea jucătorilor subevaluați)
+        df['Alpha_Value'] = df['KGX_Score'] / np.log1p(df['market_value_eur'] / 100000)
+
+        return df.sort_values(by='Alpha_Value', ascending=False)
+
+# --- EXEMPLU DE UTILIZARE ---
+sample_data = pd.DataFrame([
+    {
+        'player_name': 'Jucător A (Liga 2 Belgia)', 'position': 'CM', 'age': 20,
+        'minutes_played': 1450, 'market_value_eur': 800000, 'league_elo': 1420,
+        'vaep_per_90': 0.42, 'progressive_actions_90': 9.8, 'defensive_pressure_90': 18.2,
+        'injury_days_last_year': 5, 'growth_rate': 0.22
+    },
+    {
+        'player_name': 'Jucător B (Premier League)', 'position': 'CM', 'age': 27,
+        'minutes_played': 2100, 'market_value_eur': 45000000, 'league_elo': 1860,
+        'vaep_per_90': 0.48, 'progressive_actions_90': 10.1, 'defensive_pressure_90': 17.5,
+        'injury_days_last_year': 12, 'growth_rate': 0.02
+    },
+    {
+        'player_name': 'Jucător C (Superliga România)', 'position': 'CM', 'age': 19,
+        'minutes_played': 1200, 'market_value_eur': 650000, 'league_elo': 1350,
+        'vaep_per_90': 0.39, 'progressive_actions_90': 8.9, 'defensive_pressure_90': 19.5,
+        'injury_days_last_year': 0, 'growth_rate': 0.30
+    }
+])
+
+model = KGXScoutAlgorithm(target_league_elo=1850)
+rezultate = model.run_scouting_model(sample_data)
+print(rezultate[['player_name', 'KGX_Score', 'Alpha_Value']])</pre>
         </div>
       </div>
     </section>
@@ -836,13 +943,54 @@
   <script>
     (function () {
       const SHORTLIST_KEY = "kgxscout_shortlist_v1";
-      const LEADS_KEY = "kgxscout_leads_v1";
       const SUBDOMAIN_URLS = {
         all: "https://kgxscout.com/",
         tactics: "https://tactics.kgxscout.com/",
         scouting: "https://radar.kgxscout.com/",
         methodology: "https://metodologie.kgxscout.com/",
       };
+
+      const SAMPLE_ALGO_DATA = [
+        {
+          player_name: "Jucător A (Liga 2 Belgia)",
+          position: "CM",
+          age: 20,
+          minutes_played: 1450,
+          market_value_eur: 800000,
+          league_elo: 1420,
+          vaep_per_90: 0.42,
+          progressive_actions_90: 9.8,
+          defensive_pressure_90: 18.2,
+          injury_days_last_year: 5,
+          growth_rate: 0.22,
+        },
+        {
+          player_name: "Jucător B (Premier League)",
+          position: "CM",
+          age: 27,
+          minutes_played: 2100,
+          market_value_eur: 45000000,
+          league_elo: 1860,
+          vaep_per_90: 0.48,
+          progressive_actions_90: 10.1,
+          defensive_pressure_90: 17.5,
+          injury_days_last_year: 12,
+          growth_rate: 0.02,
+        },
+        {
+          player_name: "Jucător C (Superliga România)",
+          position: "CM",
+          age: 19,
+          minutes_played: 1200,
+          market_value_eur: 650000,
+          league_elo: 1350,
+          vaep_per_90: 0.39,
+          progressive_actions_90: 8.9,
+          defensive_pressure_90: 19.5,
+          injury_days_last_year: 0,
+          growth_rate: 0.30,
+        },
+      ];
 
       let dataset = { players: [], teams: {}, updatedAt: "" };
       let selectedPlayer = null;
@@ -866,6 +1014,143 @@
             img.src = fallbacks[idx];
           }
         });
+      }
+
+      class KGXScoutAlgorithmJS {
+        constructor(targetLeagueElo = 1850) {
+          this.targetElo = targetLeagueElo;
+        }
+
+        calculateLeagueFactor(currentLeagueElo, k = 1.5) {
+          return Math.pow(currentLeagueElo / this.targetElo, k);
+        }
+
+        calculateAgeMultiplier(age, recentGrowthRate) {
+          if (age >= 25) return 1.0;
+          const ageGap = 25 - age;
+          return 1.0 + 0.04 * ageGap * (1 + Math.max(0, recentGrowthRate));
+        }
+
+        computeSampleStd(values) {
+          if (values.length <= 1) return 0;
+          const mean = values.reduce((a, b) => a + b, 0) / values.length;
+          const variance =
+            values.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) /
+            (values.length - 1);
+          return Math.sqrt(variance);
+        }
+
+        runScoutingModel(rows, weights = { vaep: 0.45, progression: 0.30, pressure: 0.25 }) {
+          const filtered = rows
+            .filter((r) => Number(r.minutes_played ?? 0) >= 600)
+            .map((r) => ({ ...r }));
+
+          if (!filtered.length) return [];
+
+          const byPos = {};
+          for (const r of filtered) {
+            const pos = r.position || "CM";
+            if (!byPos[pos]) byPos[pos] = [];
+            byPos[pos].push(r);
+          }
+
+          const metrics = ["vaep_per_90", "progressive_actions_90", "defensive_pressure_90"];
+          for (const posGroup of Object.values(byPos)) {
+            for (const col of metrics) {
+              const vals = posGroup.map((x) => Number(x[col] ?? 0));
+              const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+              const std = this.computeSampleStd(vals);
+              for (const item of posGroup) {
+                item[`${col}_z`] = std === 0 ? 0 : (Number(item[col] ?? 0) - mean) / std;
+              }
+            }
+          }
+
+          for (const r of filtered) {
+            r.raw_skill =
+              weights.vaep * r.vaep_per_90_z +
+              weights.progression * r.progressive_actions_90_z +
+              weights.pressure * r.defensive_pressure_90_z;
+            r.league_factor = this.calculateLeagueFactor(Number(r.league_elo ?? 1500));
+            r.age_factor = this.calculateAgeMultiplier(Number(r.age ?? 24), Number(r.growth_rate ?? 0));
+            r.reliability = Math.exp(-0.003 * Number(r.injury_days_last_year ?? 0));
+            r.raw_total = r.raw_skill * r.league_factor * r.age_factor * r.reliability;
+          }
+
+          const totals = filtered.map((r) => r.raw_total);
+          const minVal = Math.min(...totals);
+          const maxVal = Math.max(...totals);
+
+          for (const r of filtered) {
+            if (maxVal === minVal) {
+              r.KGX_Score = 75.0;
+            } else {
+              r.KGX_Score = 50 + (49 * (r.raw_total - minVal)) / (maxVal - minVal);
+            }
+            const mv = Math.max(0, Number(r.market_value_eur ?? 500000));
+            r.Alpha_Value = r.KGX_Score / Math.log1p(mv / 100000);
+          }
+
+          return filtered.sort((a, b) => b.Alpha_Value - a.Alpha_Value);
+        }
+      }
+
+      function mapLivePlayersToAlgoRows(players) {
+        return (players || []).map((p) => ({
+          player_name: `${p.name} (${p.club || "Club"})`,
+          position: p.pos || "CM",
+          age: Number(p.age ?? 24),
+          minutes_played: Number(p.mins ?? 0),
+          market_value_eur: Number(p.price ?? 5) * 1000000,
+          league_elo: Math.round(1850 * Math.pow(Number(p.leagueFactor ?? 0.82), 1 / 1.5)),
+          vaep_per_90: Number((Number(p.xg ?? 0) + Number(p.xa ?? 0)).toFixed(2)),
+          progressive_actions_90: Number((Number(p.progPass ?? 0) + Number(p.progCarry ?? 0)).toFixed(2)),
+          defensive_pressure_90: Number((Number(p.duels ?? 50) * 0.3).toFixed(2)),
+          injury_days_last_year: Number(p.injuryDays ?? 5),
+          growth_rate: Number(p.age ?? 24) <= 21 ? 0.25 : Number(p.age ?? 24) <= 23 ? 0.14 : 0.03,
+        }));
+      }
+
+      function renderAlgorithmResults() {
+        const source = el("algoDataSource").value;
+        const targetElo = Number(el("algoTargetElo").value || 1850);
+        const weights = {
+          vaep: Number(el("algoWeightVaep").value || 0.45),
+          progression: Number(el("algoWeightProg").value || 0.30),
+          pressure: Number(el("algoWeightPress").value || 0.25),
+        };
+
+        const inputRows =
+          source === "live" && dataset.players.length > 0
+            ? mapLivePlayersToAlgoRows(dataset.players)
+            : SAMPLE_ALGO_DATA;
+
+        const algo = new KGXScoutAlgorithmJS(targetElo);
+        const results = algo.runScoutingModel(inputRows, weights).slice(0, 40);
+
+        el("algoResultBadge").textContent = `${results.length} jucători evaluați`;
+        const tbody = el("algoResultsBody");
+
+        if (!results.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="muted">Nu există jucători cu minim 600 minute jucate în sursa selectată.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = results
+          .map(
+            (r) => `
+            <tr>
+              <td class="player-cell"><strong>${r.player_name}</strong></td>
+              <td><span class="badge b-pos">${r.position}</span></td>
+              <td>${r.age} ani</td>
+              <td>€${(r.market_value_eur / 1000000).toFixed(2)}M</td>
+              <td>${r.league_factor.toFixed(3)}</td>
+              <td>${r.age_factor.toFixed(3)}</td>
+              <td><span class="score-pill">${r.KGX_Score.toFixed(2)}</span></td>
+              <td><span class="badge b-val">${r.Alpha_Value.toFixed(2)}</span></td>
+            </tr>`
+          )
+          .join("");
       }
 
       const ShortlistStore = {
@@ -1405,35 +1690,19 @@
 
         el("openDemoBtn").addEventListener("click", () => {
           navigateToView("methodology");
-          setTimeout(() => {
-            const card = el("demoCard");
-            if (card) card.scrollIntoView({ behavior: "smooth" });
-          }, 50);
         });
-      }
 
-      function setupLeadForm() {
-        const form = el("leadForm");
-        if (!form) return;
-        form.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const entry = {
-            name: el("leadName").value.trim(),
-            role: el("leadRole").value,
-            contact: el("leadContact").value.trim(),
-            notes: el("leadNotes").value.trim(),
-            createdAt: new Date().toISOString(),
-          };
+        el("copyPythonBtn").addEventListener("click", async () => {
+          const code = el("pythonSourceCode").textContent;
           try {
-            const list = JSON.parse(localStorage.getItem(LEADS_KEY) || "[]");
-            list.push(entry);
-            localStorage.setItem(LEADS_KEY, JSON.stringify(list));
-          } catch {}
-
-          const fb = el("leadFeedback");
-          fb.textContent = `Solicitarea pentru ${entry.name} (${entry.role}) a fost înregistrată local. Poți trimite și un mesaj direct pentru a primi un raport detaliat.`;
-          fb.classList.remove("hidden");
-          form.reset();
+            await navigator.clipboard.writeText(code);
+            el("copyPythonBtn").textContent = "Copiat!";
+            setTimeout(() => {
+              el("copyPythonBtn").textContent = "Copiază codul Python";
+            }, 2000);
+          } catch {
+            el("copyPythonBtn").textContent = "Selectează și apasă Ctrl+C";
+          }
         });
       }
 
@@ -1458,11 +1727,11 @@
       async function init() {
         setupShowcaseImageFallback();
         setupNavigation();
-        setupLeadForm();
         updateKPIs();
         populateTeamSelectors();
         renderTable();
         renderShortlist();
+        renderAlgorithmResults();
 
         try {
           const raw = await fetchPlayersDataset();
@@ -1493,6 +1762,7 @@
         populateTeamSelectors();
         renderTable();
         renderShortlist();
+        renderAlgorithmResults();
       }
 
       el("tacticScope").addEventListener("change", populateTeamSelectors);
@@ -1504,6 +1774,12 @@
         el(id).addEventListener("input", renderTable);
         el(id).addEventListener("change", renderTable);
       });
+
+      ["algoDataSource", "algoTargetElo", "algoWeightVaep", "algoWeightProg", "algoWeightPress"].forEach((id) => {
+        el(id).addEventListener("input", renderAlgorithmResults);
+        el(id).addEventListener("change", renderAlgorithmResults);
+      });
+      el("runAlgoBtn").addEventListener("click", renderAlgorithmResults);
 
       init();
     })();
