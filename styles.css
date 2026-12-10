@@ -14,13 +14,18 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+body {
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: radial-gradient(circle at 15% 0%, #102536 0%, var(--bg) 55%);
   color: var(--text);
   line-height: 1.5;
-  overflow-x: hidden;
 }
 
 a {
@@ -28,11 +33,12 @@ a {
   text-decoration: none;
 }
 
+/* Topbar & Navigation */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 30;
-  background: rgba(7, 13, 18, 0.9);
+  background: rgba(7, 13, 18, 0.92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -52,6 +58,7 @@ a {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .brand-logo {
@@ -109,6 +116,7 @@ a {
   color: #fff;
 }
 
+/* Layout Containers & Panels */
 .container {
   max-width: 1280px;
   margin: 0 auto;
@@ -124,12 +132,13 @@ a {
   min-width: 0;
 }
 
+/* Hero Section */
 .hero-card {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
   gap: 24px;
   align-items: center;
-  padding: 26px;
+  padding: 24px 26px;
   border-radius: 18px;
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(37, 99, 235, 0.12));
   border: 1px solid var(--border);
@@ -142,7 +151,7 @@ a {
 
 .hero-card h1 {
   margin: 10px 0 12px;
-  font-size: clamp(1.6rem, 3vw, 2.35rem);
+  font-size: clamp(1.55rem, 2.8vw, 2.25rem);
   line-height: 1.15;
 }
 
@@ -152,6 +161,9 @@ a {
 }
 
 .hero-showcase {
+  max-width: 520px;
+  width: 100%;
+  justify-self: end;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid rgba(148, 163, 184, 0.24);
@@ -162,8 +174,8 @@ a {
 .hero-showcase img {
   display: block;
   width: 100%;
+  max-height: 290px;
   height: auto;
-  aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 
@@ -173,6 +185,7 @@ a {
   flex-wrap: wrap;
 }
 
+/* Buttons */
 .btn-primary {
   background: var(--accent);
   color: #04120d;
@@ -186,6 +199,10 @@ a {
   gap: 6px;
 }
 
+.btn-primary:hover {
+  filter: brightness(1.05);
+}
+
 .btn-secondary {
   background: var(--panel-2);
   color: var(--text);
@@ -197,6 +214,10 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.btn-secondary:hover {
+  border-color: rgba(255, 255, 255, 0.24);
 }
 
 .btn-ghost {
@@ -214,6 +235,7 @@ a {
   border-color: rgba(255, 255, 255, 0.28);
 }
 
+/* KPI Grid */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -241,6 +263,7 @@ a {
   margin-top: 4px;
 }
 
+/* Sections, Controls & Forms */
 .section-header {
   display: flex;
   justify-content: space-between;
@@ -296,6 +319,7 @@ a {
   font-size: 0.88rem;
 }
 
+/* Grids & Cards */
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -317,6 +341,7 @@ a {
   font-size: 1rem;
 }
 
+/* Tables */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -347,10 +372,7 @@ th {
   background: rgba(255, 255, 255, 0.02);
 }
 
-.player-cell strong {
-  display: inline-block;
-}
-
+/* Badges & Helpers */
 .badge {
   display: inline-block;
   padding: 2px 7px;
@@ -398,26 +420,11 @@ th {
   margin-bottom: 8px;
 }
 
-.code-block {
-  margin: 0;
-  padding: 14px;
-  border-radius: 10px;
-  background: #060b10;
-  border: 1px solid var(--border);
-  color: #cde3f5;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.76rem;
-  line-height: 1.45;
-  max-height: 440px;
-  overflow: auto;
-  white-space: pre;
-  tab-size: 4;
-}
-
 .hidden {
   display: none !important;
 }
 
+/* Responsive Breakpoints */
 @media (max-width: 1100px) {
   .grid-2 {
     grid-template-columns: 1fr;
@@ -427,5 +434,15 @@ th {
 @media (max-width: 900px) {
   .hero-card {
     grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .hero-showcase {
+    max-width: 100%;
+    justify-self: stretch;
+  }
+
+  .hero-showcase img {
+    max-height: 240px;
   }
 }
