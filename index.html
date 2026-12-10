@@ -73,6 +73,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      cursor: pointer;
     }
 
     .brand-logo {
@@ -544,7 +545,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
+      <div class="brand" id="brandHome">
         <div class="brand-logo">KGX</div>
         <div>
           <div class="brand-title">KGXScout</div>
@@ -563,7 +564,7 @@
   </header>
 
   <main class="container">
-    <section class="hero">
+    <section class="hero" id="heroSection">
       <div class="hero-grid">
         <div>
           <div class="eyebrow">DATA-DRIVEN SCOUTING &amp; MATCH PREPARATION</div>
@@ -575,7 +576,7 @@
             <span class="meta-pill" id="metaInfo">Se încarcă players.json...</span>
           </div>
           <div class="hero-actions">
-            <button type="button" class="btn-primary" data-jump-view="scouting">Explorează Radarul de Scouting</button>
+            <button type="button" class="btn-primary" data-open-radar="true">Deschide Radar Scouting (Pagină Nouă)</button>
             <button type="button" class="btn-secondary" data-jump-view="tactics">Deschide Asistentul Tactic</button>
             <button type="button" class="btn-secondary" data-jump-view="methodology">Soluții pentru Cluburi &amp; Agenți</button>
           </div>
@@ -602,7 +603,7 @@
               <strong>Radar Scouting &amp; ROI</strong><br />
               <span class="subdomain-host">radar.kgxscout.com</span>
             </div>
-            <button type="button" class="btn-ghost" data-open-sub="scouting">Deschide</button>
+            <button type="button" class="btn-ghost" data-open-sub="scouting">Pagină nouă</button>
           </div>
           <div class="subdomain-item">
             <div>
@@ -688,13 +689,31 @@
       </div>
     </section>
 
-    <section id="scoutingSection" class="panel" data-section="scouting">
+    <section id="scoutingSection" class="panel hidden" data-section="scouting">
       <div class="section-header">
         <div>
           <h2>Radar Scouting — Subevaluați, Înlocuitori &amp; Shortlist</h2>
           <p>Filtrează jucătorii după post, orizont de dezvoltare și raport calitate/valoare; salvează profiluri în shortlist pentru discuții de transfer sau reprezentare.</p>
         </div>
-        <span class="badge b-val">radar.kgxscout.com</span>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span class="meta-pill" id="radarMetaInfo">Se încarcă players.json...</span>
+          <span class="badge b-val">radar.kgxscout.com</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="margin-bottom: 18px;">
+        <div class="kpi-card">
+          <div class="kpi-label">Jucători în Radar</div>
+          <div class="kpi-value" id="radarKpiPlayers">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Ținte Subevaluate</div>
+          <div class="kpi-value" id="radarKpiUndervalued">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">În Shortlist</div>
+          <div class="kpi-value" id="radarKpiShortlist">0</div>
+        </div>
       </div>
 
       <div class="controls">
@@ -1127,6 +1146,10 @@
         el("kpiTeams").textContent = String(teams);
         el("kpiUndervalued").textContent = String(undervalued);
         el("kpiShortlist").textContent = String(shortlisted);
+
+        el("radarKpiPlayers").textContent = String(players.length);
+        el("radarKpiUndervalued").textContent = String(undervalued);
+        el("radarKpiShortlist").textContent = String(shortlisted);
       }
 
       function populateTeamSelectors() {
@@ -1339,14 +1362,43 @@
         return "all";
       }
 
+      function getRadarStandaloneUrl() {
+        const url = new URL(window.location.href);
+        url.searchParams.set("view", "scouting");
+        return url.toString();
+      }
+
+      function openRadarInNewTab() {
+        window.open(getRadarStandaloneUrl(), "_blank", "noopener");
+      }
+
       function applyActiveView(view) {
+        const hero = el("heroSection");
         const sections = document.querySelectorAll("main > section[data-section]");
+
         document.querySelectorAll(".nav-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.view === view);
         });
 
+        // Când e deschisă pagina dedicată Radar Scouting, afișăm EXCLUSIV Radar Scouting
+        if (view === "scouting") {
+          if (hero) hero.classList.add("hidden");
+          sections.forEach((sec) => {
+            if (sec.dataset.section === "scouting") {
+              sec.classList.remove("hidden");
+            } else {
+              sec.classList.add("hidden");
+            }
+          });
+          return;
+        }
+
+        // Pe prima pagină ("all") și în restul vizualizărilor, Radar Scouting NU apare pe prima pagină
+        if (hero) hero.classList.remove("hidden");
         sections.forEach((sec) => {
-          if (view === "all" || sec.dataset.section === view) {
+          if (sec.dataset.section === "scouting") {
+            sec.classList.add("hidden");
+          } else if (view === "all" || sec.dataset.section === view) {
             sec.classList.remove("hidden");
           } else {
             sec.classList.add("hidden");
@@ -1355,6 +1407,11 @@
       }
 
       function navigateToView(view) {
+        if (view === "scouting") {
+          openRadarInNewTab();
+          return;
+        }
+
         const targetUrl = SUBDOMAIN_URLS[view];
         if (!targetUrl) {
           applyActiveView(view);
@@ -1365,6 +1422,9 @@
         const currentHost = window.location.hostname.toLowerCase();
 
         if (currentHost === targetHost) {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete("view");
+          window.history.replaceState({}, "", cleanUrl.toString());
           applyActiveView(view);
           return;
         }
@@ -1376,6 +1436,8 @@
         const initialView = detectInitialView();
         applyActiveView(initialView);
 
+        el("brandHome").addEventListener("click", () => navigateToView("all"));
+
         document.querySelectorAll(".nav-btn").forEach((btn) => {
           btn.addEventListener("click", () => navigateToView(btn.dataset.view));
         });
@@ -1384,9 +1446,17 @@
           btn.addEventListener("click", () => navigateToView(btn.dataset.openSub));
         });
 
+        document.querySelectorAll("[data-open-radar]").forEach((btn) => {
+          btn.addEventListener("click", openRadarInNewTab);
+        });
+
         document.querySelectorAll("[data-jump-view]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const view = btn.dataset.jumpView;
+            if (view === "scouting") {
+              openRadarInNewTab();
+              return;
+            }
             applyActiveView(view);
             const targetSec = document.querySelector(`main > section[data-section="${view}"]`);
             if (targetSec) targetSec.scrollIntoView({ behavior: "smooth" });
@@ -1462,11 +1532,15 @@
             teams,
           };
 
-          el("metaInfo").textContent =
+          const statusText =
             `Ultima actualizare: ${dataset.updatedAt || "N/A"} • ${players.length} jucători • ${Object.keys(teams).length} echipe`;
+          el("metaInfo").textContent = statusText;
+          el("radarMetaInfo").textContent = statusText;
           el("emptyNotice").classList.toggle("hidden", players.length > 0);
         } catch (err) {
-          el("metaInfo").textContent = `players.json indisponibil (${err.message || "eroare"})`;
+          const errText = `players.json indisponibil (${err.message || "eroare"})`;
+          el("metaInfo").textContent = errText;
+          el("radarMetaInfo").textContent = errText;
           el("emptyNotice").classList.remove("hidden");
         }
 
