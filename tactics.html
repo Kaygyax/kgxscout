@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KGXScout — Asistent Tactic</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <div class="brand-logo">KGX</div>
+        <div>
+          <div class="brand-title">KGXScout</div>
+          <div class="brand-sub">Football Intelligence • Scouting • Pregătire Tactică</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigare principală">
+        <a class="nav-btn" href="./index.html">Acasă</a>
+        <a class="nav-btn active" href="./tactics.html">Asistent Tactic</a>
+        <a class="nav-btn" href="./scouting.html">Radar Scouting</a>
+        <a class="nav-btn" href="./methodology.html">Metodologie &amp; Clienți</a>
+        <a class="btn-cta-top" href="./methodology.html">Solicită Demo / Raport</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <h2>Asistent Tactic — Formație, Primul 11 &amp; Rezerve vs. Adversar</h2>
+          <p>Simulează adaptarea tactică pentru meciul următor: alege echipa proprie, selectează adversarul și generează lotul de meci.</p>
+        </div>
+        <span class="meta-pill" id="tacticsMetaInfo">Se încarcă players.json...</span>
+      </div>
+
+      <div class="controls">
+        <label class="field">
+          Categorie
+          <select id="tacticScope">
+            <option value="club">Echipe de Club</option>
+            <option value="national">Echipe Naționale</option>
+          </select>
+        </label>
+
+        <label class="field">
+          Echipa mea
+          <select id="myTeamSelect"></select>
+        </label>
+
+        <label class="field">
+          Adversar vizat
+          <select id="opponentTeamSelect"></select>
+        </label>
+
+        <label class="field">
+          &nbsp;
+          <button type="button" class="btn-primary" id="buildSquadBtn">Generează Planul de Meci</button>
+        </label>
+      </div>
+
+      <div id="tacticSummary" class="subcard" style="margin-bottom: 16px;">
+        <p class="muted">Alege echipa și adversarul pentru a genera formația și lotul de meci.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard">
+          <h3>Primul 11 Recomandat</h3>
+          <div id="startingXIList"></div>
+        </div>
+        <div class="subcard">
+          <h3>Rezerve (7) &amp; Soluții de Bancă</h3>
+          <div id="benchList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
