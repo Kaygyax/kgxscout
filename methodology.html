@@ -31,8 +31,8 @@
     <section class="panel">
       <div class="section-header">
         <div>
-          <h2>KGXScoutAlgorithm — Modelul Matematic &amp; Simulatorul Alpha Value</h2>
-          <p>Normalizare Z-Score pe post, multiplicatori de ligă (Elo), vârstă/creștere, fiabilitate medicală și raport Calitate / Preț (<code>Alpha_Value</code>).</p>
+          <h2>KGXScoutAlgorithm — Simulator Alpha Value &amp; Evaluare</h2>
+          <p>Simulezi scenarii și rapoarte de scouting pentru jucători și echipe, ajustând parametrii de rulare fără a expune logica internă.</p>
         </div>
         <span class="badge b-hor">KGXScoutAlgorithm</span>
       </div>
@@ -72,134 +72,27 @@
         </label>
       </div>
 
-      <div class="grid-2">
-        <div class="subcard">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
-            <h3 style="margin: 0;">Rezultate Model (<code>run_scouting_model</code>)</h3>
-            <span class="badge b-val" id="algoResultBadge">3 jucători evaluați</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Player Name</th>
-                  <th>Post</th>
-                  <th>Vârstă</th>
-                  <th>Valoare Piață</th>
-                  <th>League Factor</th>
-                  <th>Age Factor</th>
-                  <th>KGX_Score</th>
-                  <th>Alpha_Value</th>
-                </tr>
-              </thead>
-              <tbody id="algoResultsBody"></tbody>
-            </table>
-          </div>
+      <div class="subcard">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
+          <h3 style="margin: 0;">Rezultate Evaluare</h3>
+          <span class="badge b-val" id="algoResultBadge">3 jucători evaluați</span>
         </div>
-
-        <div class="subcard">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px;">
-            <h3 style="margin: 0;">Cod Sursă Python (<code>KGXScoutAlgorithm</code>)</h3>
-            <button type="button" class="btn-ghost" id="copyPythonBtn">Copiază codul Python</button>
-          </div>
-          <pre class="code-block" id="pythonSourceCode">import numpy as np
-import pandas as pd
-
-class KGXScoutAlgorithm:
-    def __init__(self, target_league_elo=1850):
-        # 1850 este media aproximativă Elo pentru un campionat de top (ex: Premier League / Bundesliga)
-        self.target_elo = target_league_elo
-
-    def calculate_league_factor(self, current_league_elo, k=1.5):
-        """Ajustează performanța în funcție de dificultatea campionatului."""
-        return (current_league_elo / self.target_elo) ** k
-
-    def calculate_age_multiplier(self, age, recent_growth_rate):
-        """
-        Oferă bonus jucătorilor tineri care au o pantă ascendentă a performanței.
-        recent_growth_rate: ex. 0.15 pentru o creștere de 15% în ultimele 6 luni.
-        """
-        if age &gt;= 25:
-            return 1.0
-        age_gap = 25 - age
-        return 1.0 + (0.04 * age_gap) * (1 + max(0, recent_growth_rate))
-
-    def compute_z_score(self, series):
-        """Normalizează statisticile față de media jucătorilor de pe același post."""
-        std = series.std()
-        if std == 0:
-            return 0
-        return (series - series.mean()) / std
-
-    def run_scouting_model(self, df, weights=None):
-        """
-        df trebuie să conțină coloanele:
-        ['player_name', 'position', 'age', 'market_value_eur', 'league_elo',
-         'vaep_per_90', 'progressive_actions_90', 'defensive_pressure_90', 
-         'injury_days_last_year', 'growth_rate']
-        """
-        if weights is None:
-            # Ponderi implicite (se pot personaliza pe site în funcție de post!)
-            weights = {'vaep': 0.45, 'progression': 0.30, 'pressure': 0.25}
-
-        # 1. Filtrare preliminară (minim 600 minute jucate și risc scăzut de accidentare)
-        df = df[df['minutes_played'] &gt;= 600].copy()
-        
-        # 2. Calcul Z-Scores pe fiecare post în parte
-        for col in ['vaep_per_90', 'progressive_actions_90', 'defensive_pressure_90']:
-            df[f'{col}_z'] = df.groupby('position')[col].transform(self.compute_z_score)
-
-        # 3. Scor brut ponderat
-        df['raw_skill'] = (
-            weights['vaep'] * df['vaep_per_90_z'] +
-            weights['progression'] * df['progressive_actions_90_z'] +
-            weights['pressure'] * df['defensive_pressure_90_z']
-        )
-
-        # 4. Aplicarea multiplicatorilor de context (Ligă + Vârstă + Sănătate)
-        df['league_factor'] = df['league_elo'].apply(self.calculate_league_factor)
-        df['age_factor'] = df.apply(lambda r: self.calculate_age_multiplier(r['age'], r['growth_rate']), axis=1)
-        
-        # Penalizare pentru istoricul de accidentări (Reliability Score)
-        df['reliability'] = np.exp(-0.003 * df['injury_days_last_year'])
-
-        # 5. KGX Score final (scalat 0 - 100)
-        raw_total = df['raw_skill'] * df['league_factor'] * df['age_factor'] * df['reliability']
-        
-        # Scalare Min-Max sigură către intervalul 50 - 99
-        min_val, max_val = raw_total.min(), raw_total.max()
-        df['KGX_Score'] = 50 + 49 * (raw_total - min_val) / (max_val - min_val)
-
-        # 6. Alpha Value (Raport Calitate / Preț pentru identificarea jucătorilor subevaluați)
-        df['Alpha_Value'] = df['KGX_Score'] / np.log1p(df['market_value_eur'] / 100000)
-
-        return df.sort_values(by='Alpha_Value', ascending=False)
-
-# --- EXEMPLU DE UTILIZARE ---
-sample_data = pd.DataFrame([
-    {
-        'player_name': 'Jucător A (Liga 2 Belgia)', 'position': 'CM', 'age': 20,
-        'minutes_played': 1450, 'market_value_eur': 800000, 'league_elo': 1420,
-        'vaep_per_90': 0.42, 'progressive_actions_90': 9.8, 'defensive_pressure_90': 18.2,
-        'injury_days_last_year': 5, 'growth_rate': 0.22
-    },
-    {
-        'player_name': 'Jucător B (Premier League)', 'position': 'CM', 'age': 27,
-        'minutes_played': 2100, 'market_value_eur': 45000000, 'league_elo': 1860,
-        'vaep_per_90': 0.48, 'progressive_actions_90': 10.1, 'defensive_pressure_90': 17.5,
-        'injury_days_last_year': 12, 'growth_rate': 0.02
-    },
-    {
-        'player_name': 'Jucător C (Superliga România)', 'position': 'CM', 'age': 19,
-        'minutes_played': 1200, 'market_value_eur': 650000, 'league_elo': 1350,
-        'vaep_per_90': 0.39, 'progressive_actions_90': 8.9, 'defensive_pressure_90': 19.5,
-        'injury_days_last_year': 0, 'growth_rate': 0.30
-    }
-])
-
-model = KGXScoutAlgorithm(target_league_elo=1850)
-rezultate = model.run_scouting_model(sample_data)
-print(rezultate[['player_name', 'KGX_Score', 'Alpha_Value']])</pre>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Player Name</th>
+                <th>Post</th>
+                <th>Vârstă</th>
+                <th>Valoare Piață</th>
+                <th>League Factor</th>
+                <th>Age Factor</th>
+                <th>KGX_Score</th>
+                <th>Alpha_Value</th>
+              </tr>
+            </thead>
+            <tbody id="algoResultsBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
