@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T19:59:51Z",
+  "updatedAt": "2026-12-10T13:27:56Z",
   "source": "football-data.org",
   "teams": {
     "65": {
@@ -2066,7 +2066,7 @@
       "club": "Liverpool (Premier League)",
       "playStyle": "high_press",
       "pos": "CB",
-      "age": 25,
+      "age": 26,
       "leagueFactor": 1.0,
       "mins": 1883,
       "xg": 0.1,
@@ -2088,6 +2088,15 @@
       },
       "similarPlayers": [
         {
+          "id": 9542,
+          "name": "Ibrahima Konaté",
+          "club": "Real Madrid (La Liga)",
+          "age": 27,
+          "kgxScore": 76.2,
+          "price": 7.6,
+          "horizon": "Prezent"
+        },
+        {
           "id": 264320,
           "name": "Gerard Martín",
           "club": "FC Barcelona (La Liga)",
@@ -2097,21 +2106,12 @@
           "horizon": "Prezent"
         },
         {
-          "id": 182020,
-          "name": "Álvaro Carreras",
-          "club": "Real Madrid (La Liga)",
-          "age": 23,
-          "kgxScore": 75.4,
-          "price": 10.0,
-          "horizon": "Prezent & Viitor"
-        },
-        {
-          "id": 143573,
-          "name": "Illia Zabarnyi",
-          "club": "Paris Saint Germain (Ligue 1)",
-          "age": 24,
-          "kgxScore": 74.4,
-          "price": 9.1,
+          "id": 80775,
+          "name": "Djed Spence",
+          "club": "Inter (Serie A)",
+          "age": 26,
+          "kgxScore": 77.4,
+          "price": 7.7,
           "horizon": "Prezent"
         }
       ]
@@ -5397,21 +5397,21 @@
           "horizon": "Prezent & Viitor"
         },
         {
-          "id": 128954,
-          "name": "Jeremie Frimpong",
-          "club": "Liverpool (Premier League)",
-          "age": 25,
-          "kgxScore": 75.5,
-          "price": 7.7,
-          "horizon": "Prezent"
-        },
-        {
           "id": 143573,
           "name": "Illia Zabarnyi",
           "club": "Paris Saint Germain (Ligue 1)",
           "age": 24,
           "kgxScore": 74.4,
           "price": 9.1,
+          "horizon": "Prezent"
+        },
+        {
+          "id": 128954,
+          "name": "Jeremie Frimpong",
+          "club": "Liverpool (Premier League)",
+          "age": 26,
+          "kgxScore": 75.5,
+          "price": 7.7,
           "horizon": "Prezent"
         }
       ]
@@ -6888,6 +6888,15 @@
       },
       "similarPlayers": [
         {
+          "id": 128954,
+          "name": "Jeremie Frimpong",
+          "club": "Liverpool (Premier League)",
+          "age": 26,
+          "kgxScore": 75.5,
+          "price": 7.7,
+          "horizon": "Prezent"
+        },
+        {
           "id": 1337,
           "name": "Éder Militão",
           "club": "Real Madrid (La Liga)",
@@ -6900,15 +6909,6 @@
           "id": 10183,
           "name": "Rúben Dias",
           "club": "Manchester City (Premier League)",
-          "age": 29,
-          "kgxScore": 76.4,
-          "price": 7.9,
-          "horizon": "Prezent"
-        },
-        {
-          "id": 6317,
-          "name": "Ezri Konsa",
-          "club": "Arsenal (Premier League)",
           "age": 29,
           "kgxScore": 76.4,
           "price": 7.9,
@@ -7026,12 +7026,12 @@
           "horizon": "Prezent & Viitor"
         },
         {
-          "id": 128954,
-          "name": "Jeremie Frimpong",
-          "club": "Liverpool (Premier League)",
-          "age": 25,
-          "kgxScore": 75.5,
-          "price": 7.7,
+          "id": 143573,
+          "name": "Illia Zabarnyi",
+          "club": "Paris Saint Germain (Ligue 1)",
+          "age": 24,
+          "kgxScore": 74.4,
+          "price": 9.1,
           "horizon": "Prezent"
         }
       ]
@@ -8637,21 +8637,21 @@
           "horizon": "Prezent"
         },
         {
+          "id": 128954,
+          "name": "Jeremie Frimpong",
+          "club": "Liverpool (Premier League)",
+          "age": 26,
+          "kgxScore": 75.5,
+          "price": 7.7,
+          "horizon": "Prezent"
+        },
+        {
           "id": 1337,
           "name": "Éder Militão",
           "club": "Real Madrid (La Liga)",
           "age": 28,
           "kgxScore": 77.1,
           "price": 7.8,
-          "horizon": "Prezent"
-        },
-        {
-          "id": 9542,
-          "name": "Ibrahima Konaté",
-          "club": "Real Madrid (La Liga)",
-          "age": 27,
-          "kgxScore": 76.2,
-          "price": 7.6,
           "horizon": "Prezent"
         }
       ]
