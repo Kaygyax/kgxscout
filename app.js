@@ -245,6 +245,26 @@
     if (el("radarKpiShortlist")) el("radarKpiShortlist").textContent = String(shortlistCount);
   }
 
+  function buildGameplanNotes(myName, oppName, oppStyle, myFactor, oppFactor) {
+    var notes = [];
+    if (oppStyle === "possession") {
+      notes.push("Atac pe spatii: bloc compact la mijloc si iesiri rapide in spatele liniei inaintate a lui " + oppName + ".");
+    } else if (oppStyle === "high_press") {
+      notes.push("Iesire din presing: eliberare rapida prin omul liber si pase verticale directe spre zonele libere.");
+    } else if (oppStyle === "direct_transition") {
+      notes.push("Controlul tranzitiei negative: pastram echilibrul defensiv cand atacam si acoperim rapid culoarele centrale.");
+    } else {
+      notes.push("Desfacerea blocului organizat: schimbari rapide de parte, supraincarcari in benzi si faze fixe lucrate.");
+    }
+
+    if (oppFactor > myFactor + 0.05) {
+      notes.push("Managementul ritmului: alternam fazele de temporizare cu accelerari scurte pe benzi.");
+    } else {
+      notes.push("Initiativa: mentinem linia de presing coordonata si presiunea constanta in treimea adversa.");
+    }
+    return notes;
+  }
+
   function buildSquad(players, teams, myTeamId, oppTeamId) {
     var myTeamObj = teams[String(myTeamId)] || {};
     var oppTeamObj = teams[String(oppTeamId)] || {};
@@ -271,6 +291,11 @@
     } else {
       rationale.push("Duel echilibrat intre " + myName + " si " + oppName + ".");
       rationale.push("Formatie recomandata: " + formation + " - echilibru intre presing, tranzitie si densitate la mijloc.");
+    }
+
+    var gameplan = buildGameplanNotes(myName, oppName, oppStyle, myFactor, oppFactor);
+    for (var g = 0; g < gameplan.length; g++) {
+      rationale.push(gameplan[g]);
     }
 
     var squadPool = players.filter(function (p) {
@@ -490,22 +515,29 @@
   function getReplacements(players, target) {
     if (Array.isArray(target.similarPlayers) && target.similarPlayers.length > 0) {
       return target.similarPlayers.map(function (sp) {
-        var diffSp = Math.abs(num(sp.kgxScore, 70) - num(target.kgxScore, 70)) * 2.5;
+        var diffSp = Math.abs(num(sp.kgxScore, 70) - num(target.kgxScore, 70)) * 2.2;
         return Object.assign({}, sp, {
-          fitScore: Math.max(60, Math.min(99, Math.round(100 - diffSp)))
+          fitScore: Math.max(60, Math.min(99, Math.round(99 - diffSp)))
         });
       });
     }
+    var targetScore = num(target.kgxScore, 60);
+    var targetAge = num(target.age, 24);
+    var targetPrice = num(target.price, 10);
+
     return players
       .filter(function (p) {
         return p.id !== target.id && p.pos === target.pos && (p.entityType || "club") === (target.entityType || "club");
       })
       .map(function (p) {
-        var diff =
-          Math.abs(num(p.kgxScore, 60) - num(target.kgxScore, 60)) +
-          Math.abs(num(p.age, 24) - num(target.age, 24)) * 0.7;
+        var scoreDiff = Math.abs(num(p.kgxScore, 60) - targetScore) * 1.4;
+        var ageDiff = Math.abs(num(p.age, 24) - targetAge) * 0.65;
+        var candPrice = num(p.price, targetPrice);
+        var valueBonus = candPrice > 0 && targetPrice > 0 && candPrice < targetPrice ? Math.min(6, (targetPrice - candPrice) * 0.25) : 0;
+        var horizonBonus = p.horizon === "Prezent & Viitor" || p.horizon === "Viitor" ? 2.5 : 0;
+        var rawFit = 98 - (scoreDiff + ageDiff) + valueBonus + horizonBonus;
         return Object.assign({}, p, {
-          fitScore: Math.max(55, Math.min(99, Math.round(98 - diff * 1.8)))
+          fitScore: Math.max(55, Math.min(99, Math.round(rawFit)))
         });
       })
       .sort(function (a, b) {
@@ -724,7 +756,10 @@
         var mean = total / vals.length;
         var std = self.computeSampleStd(vals);
         for (var idx = 0; idx < posGroup.length; idx++) {
-          posGroup[idx][col + "_z"] = std === 0 ? 0 : (num(posGroup[idx][col], 0) - mean) / std;
+          var mins = num(posGroup[idx].minutes_played, 600);
+          var sampleShrink = Math.min(1, mins / 1500);
+          var zRaw = std === 0 ? 0 : (num(posGroup[idx][col], 0) - mean) / std;
+          posGroup[idx][col + "_z"] = zRaw * (0.75 + 0.25 * sampleShrink);
         }
       }
     });
@@ -913,25 +948,6 @@
     }
   }
   if (el("runAlgoBtn")) el("runAlgoBtn").addEventListener("click", renderAlgorithmResults);
-
-  if (el("copyPythonBtn") && el("pythonSourceCode")) {
-    el("copyPythonBtn").addEventListener("click", function () {
-      var codeText = el("pythonSourceCode").textContent;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard
-          .writeText(codeText)
-          .then(function () {
-            el("copyPythonBtn").textContent = "Copiat!";
-            setTimeout(function () {
-              el("copyPythonBtn").textContent = "Copiaza codul Python";
-            }, 2000);
-          })
-          .catch(function () {
-            el("copyPythonBtn").textContent = "Selecteaza si apasa Ctrl+C";
-          });
-      }
-    });
-  }
 
   init();
 })();
