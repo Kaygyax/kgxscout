@@ -576,7 +576,7 @@
             <span class="meta-pill" id="metaInfo">Se încarcă players.json...</span>
           </div>
           <div class="hero-actions">
-            <button type="button" class="btn-primary" data-open-radar="true">Deschide Radar Scouting (Pagină Nouă)</button>
+            <button type="button" class="btn-primary" data-open-radar="true">Deschide Radar Scouting</button>
             <button type="button" class="btn-secondary" data-jump-view="tactics">Deschide Asistentul Tactic</button>
             <button type="button" class="btn-secondary" data-jump-view="methodology">Soluții pentru Cluburi &amp; Agenți</button>
           </div>
@@ -603,7 +603,7 @@
               <strong>Radar Scouting &amp; ROI</strong><br />
               <span class="subdomain-host">radar.kgxscout.com</span>
             </div>
-            <button type="button" class="btn-ghost" data-open-sub="scouting">Pagină nouă</button>
+            <button type="button" class="btn-ghost" data-open-sub="scouting">Deschide</button>
           </div>
           <div class="subdomain-item">
             <div>
@@ -1362,14 +1362,14 @@
         return "all";
       }
 
-      function getRadarStandaloneUrl() {
+      function pushViewUrl(view) {
         const url = new URL(window.location.href);
-        url.searchParams.set("view", "scouting");
-        return url.toString();
-      }
-
-      function openRadarInNewTab() {
-        window.open(getRadarStandaloneUrl(), "_blank", "noopener");
+        if (view === "all") {
+          url.searchParams.delete("view");
+        } else {
+          url.searchParams.set("view", view);
+        }
+        window.history.pushState({ view }, "", url.toString());
       }
 
       function applyActiveView(view) {
@@ -1390,6 +1390,7 @@
               sec.classList.add("hidden");
             }
           });
+          window.scrollTo({ top: 0, behavior: "instant" });
           return;
         }
 
@@ -1408,12 +1409,14 @@
 
       function navigateToView(view) {
         if (view === "scouting") {
-          openRadarInNewTab();
+          pushViewUrl("scouting");
+          applyActiveView("scouting");
           return;
         }
 
         const targetUrl = SUBDOMAIN_URLS[view];
         if (!targetUrl) {
+          pushViewUrl(view);
           applyActiveView(view);
           return;
         }
@@ -1422,9 +1425,7 @@
         const currentHost = window.location.hostname.toLowerCase();
 
         if (currentHost === targetHost) {
-          const cleanUrl = new URL(window.location.href);
-          cleanUrl.searchParams.delete("view");
-          window.history.replaceState({}, "", cleanUrl.toString());
+          pushViewUrl(view);
           applyActiveView(view);
           return;
         }
@@ -1435,6 +1436,10 @@
       function setupNavigation() {
         const initialView = detectInitialView();
         applyActiveView(initialView);
+
+        window.addEventListener("popstate", () => {
+          applyActiveView(detectInitialView());
+        });
 
         el("brandHome").addEventListener("click", () => navigateToView("all"));
 
@@ -1447,16 +1452,17 @@
         });
 
         document.querySelectorAll("[data-open-radar]").forEach((btn) => {
-          btn.addEventListener("click", openRadarInNewTab);
+          btn.addEventListener("click", () => navigateToView("scouting"));
         });
 
         document.querySelectorAll("[data-jump-view]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const view = btn.dataset.jumpView;
             if (view === "scouting") {
-              openRadarInNewTab();
+              navigateToView("scouting");
               return;
             }
+            pushViewUrl(view);
             applyActiveView(view);
             const targetSec = document.querySelector(`main > section[data-section="${view}"]`);
             if (targetSec) targetSec.scrollIntoView({ behavior: "smooth" });
@@ -1464,6 +1470,7 @@
         });
 
         el("openDemoBtn").addEventListener("click", () => {
+          pushViewUrl("methodology");
           applyActiveView("methodology");
           const card = el("demoCard");
           if (card) card.scrollIntoView({ behavior: "smooth" });
