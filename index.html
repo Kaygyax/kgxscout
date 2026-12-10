@@ -577,7 +577,7 @@
           </div>
           <div class="hero-actions">
             <button type="button" class="btn-primary" data-open-radar="true">Deschide Radar Scouting</button>
-            <button type="button" class="btn-secondary" data-jump-view="tactics">Deschide Asistentul Tactic</button>
+            <button type="button" class="btn-secondary" data-open-tactics="true">Deschide Asistentul Tactic</button>
             <button type="button" class="btn-secondary" data-jump-view="methodology">Soluții pentru Cluburi &amp; Agenți</button>
           </div>
         </div>
@@ -639,13 +639,16 @@
       <strong>Notă:</strong> Fișierul <code>players.json</code> are momentan 0 jucători sau a întâmpinat o eroare de încărcare. Interfața este activă și se va popula automat imediat ce <code>players.json</code> conține date.
     </div>
 
-    <section id="tacticsSection" class="panel" data-section="tactics">
+    <section id="tacticsSection" class="panel hidden" data-section="tactics">
       <div class="section-header">
         <div>
           <h2>Asistent Tactic — Formație, Primul 11 &amp; Rezerve vs. Adversar</h2>
           <p>Simulează adaptarea tactică pentru meciul următor: alege echipa proprie, selectează adversarul și generează lotul de meci.</p>
         </div>
-        <span class="badge b-pos">tactics.kgxscout.com</span>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <span class="meta-pill" id="tacticsMetaInfo">Se încarcă players.json...</span>
+          <span class="badge b-pos">tactics.kgxscout.com</span>
+        </div>
       </div>
 
       <div class="controls">
@@ -1380,11 +1383,11 @@
           b.classList.toggle("active", b.dataset.view === view);
         });
 
-        // Când e deschisă pagina dedicată Radar Scouting, afișăm EXCLUSIV Radar Scouting
-        if (view === "scouting") {
+        // Pagini dedicate singulare: Asistent Tactic sau Radar Scouting
+        if (view === "tactics" || view === "scouting") {
           if (hero) hero.classList.add("hidden");
           sections.forEach((sec) => {
-            if (sec.dataset.section === "scouting") {
+            if (sec.dataset.section === view) {
               sec.classList.remove("hidden");
             } else {
               sec.classList.add("hidden");
@@ -1394,10 +1397,10 @@
           return;
         }
 
-        // Pe prima pagină ("all") și în restul vizualizărilor, Radar Scouting NU apare pe prima pagină
+        // Pe prima pagină ("all") și "methodology": Asistent Tactic și Radar Scouting sunt mutate în paginile lor dedicate
         if (hero) hero.classList.remove("hidden");
         sections.forEach((sec) => {
-          if (sec.dataset.section === "scouting") {
+          if (sec.dataset.section === "tactics" || sec.dataset.section === "scouting") {
             sec.classList.add("hidden");
           } else if (view === "all" || sec.dataset.section === view) {
             sec.classList.remove("hidden");
@@ -1408,9 +1411,9 @@
       }
 
       function navigateToView(view) {
-        if (view === "scouting") {
-          pushViewUrl("scouting");
-          applyActiveView("scouting");
+        if (view === "tactics" || view === "scouting") {
+          pushViewUrl(view);
+          applyActiveView(view);
           return;
         }
 
@@ -1455,11 +1458,15 @@
           btn.addEventListener("click", () => navigateToView("scouting"));
         });
 
+        document.querySelectorAll("[data-open-tactics]").forEach((btn) => {
+          btn.addEventListener("click", () => navigateToView("tactics"));
+        });
+
         document.querySelectorAll("[data-jump-view]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const view = btn.dataset.jumpView;
-            if (view === "scouting") {
-              navigateToView("scouting");
+            if (view === "scouting" || view === "tactics") {
+              navigateToView(view);
               return;
             }
             pushViewUrl(view);
@@ -1542,11 +1549,13 @@
           const statusText =
             `Ultima actualizare: ${dataset.updatedAt || "N/A"} • ${players.length} jucători • ${Object.keys(teams).length} echipe`;
           el("metaInfo").textContent = statusText;
+          el("tacticsMetaInfo").textContent = statusText;
           el("radarMetaInfo").textContent = statusText;
           el("emptyNotice").classList.toggle("hidden", players.length > 0);
         } catch (err) {
           const errText = `players.json indisponibil (${err.message || "eroare"})`;
           el("metaInfo").textContent = errText;
+          el("tacticsMetaInfo").textContent = errText;
           el("radarMetaInfo").textContent = errText;
           el("emptyNotice").classList.remove("hidden");
         }
