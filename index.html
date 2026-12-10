@@ -554,7 +554,7 @@
       </div>
 
       <nav class="nav-links" aria-label="Navigare principală">
-        <button type="button" class="nav-btn active" data-view="all">Platforma Completă</button>
+        <button type="button" class="nav-btn active" data-view="all">Acasă</button>
         <button type="button" class="nav-btn" data-view="tactics">Asistent Tactic</button>
         <button type="button" class="nav-btn" data-view="scouting">Radar Scouting</button>
         <button type="button" class="nav-btn" data-view="methodology">Metodologie &amp; Clienți</button>
@@ -578,7 +578,7 @@
           <div class="hero-actions">
             <button type="button" class="btn-primary" data-open-radar="true">Deschide Radar Scouting</button>
             <button type="button" class="btn-secondary" data-open-tactics="true">Deschide Asistentul Tactic</button>
-            <button type="button" class="btn-secondary" data-jump-view="methodology">Soluții pentru Cluburi &amp; Agenți</button>
+            <button type="button" class="btn-secondary" data-open-methodology="true">Soluții pentru Cluburi &amp; Agenți</button>
           </div>
         </div>
 
@@ -586,7 +586,7 @@
           <div class="subdomain-box-title">Arhitectură Subdomenii KGXScout</div>
           <div class="subdomain-item">
             <div>
-              <strong>Hub Principal</strong><br />
+              <strong>Acasă (Hub Principal)</strong><br />
               <span class="subdomain-host">kgxscout.com</span>
             </div>
             <button type="button" class="btn-ghost" data-open-sub="all">Deschide</button>
@@ -795,7 +795,7 @@
       </div>
     </section>
 
-    <section id="methodologySection" class="panel" data-section="methodology">
+    <section id="methodologySection" class="panel hidden" data-section="methodology">
       <div class="section-header">
         <div>
           <h2>Valoare pentru Clienți &amp; Metodologie KGXScout</h2>
@@ -1383,8 +1383,8 @@
           b.classList.toggle("active", b.dataset.view === view);
         });
 
-        // Pagini dedicate singulare: Asistent Tactic sau Radar Scouting
-        if (view === "tactics" || view === "scouting") {
+        // Pagini dedicate singulare: Asistent Tactic, Radar Scouting sau Metodologie & Clienți
+        if (view === "tactics" || view === "scouting" || view === "methodology") {
           if (hero) hero.classList.add("hidden");
           sections.forEach((sec) => {
             if (sec.dataset.section === view) {
@@ -1397,21 +1397,16 @@
           return;
         }
 
-        // Pe prima pagină ("all") și "methodology": Asistent Tactic și Radar Scouting sunt mutate în paginile lor dedicate
+        // Prima pagină ("Acasă"): doar secțiunea principală (Hero + Arhitectură + KPI)
         if (hero) hero.classList.remove("hidden");
         sections.forEach((sec) => {
-          if (sec.dataset.section === "tactics" || sec.dataset.section === "scouting") {
-            sec.classList.add("hidden");
-          } else if (view === "all" || sec.dataset.section === view) {
-            sec.classList.remove("hidden");
-          } else {
-            sec.classList.add("hidden");
-          }
+          sec.classList.add("hidden");
         });
+        window.scrollTo({ top: 0, behavior: "instant" });
       }
 
       function navigateToView(view) {
-        if (view === "tactics" || view === "scouting") {
+        if (view === "tactics" || view === "scouting" || view === "methodology") {
           pushViewUrl(view);
           applyActiveView(view);
           return;
@@ -1419,8 +1414,8 @@
 
         const targetUrl = SUBDOMAIN_URLS[view];
         if (!targetUrl) {
-          pushViewUrl(view);
-          applyActiveView(view);
+          pushViewUrl("all");
+          applyActiveView("all");
           return;
         }
 
@@ -1428,8 +1423,8 @@
         const currentHost = window.location.hostname.toLowerCase();
 
         if (currentHost === targetHost) {
-          pushViewUrl(view);
-          applyActiveView(view);
+          pushViewUrl("all");
+          applyActiveView("all");
           return;
         }
 
@@ -1462,25 +1457,16 @@
           btn.addEventListener("click", () => navigateToView("tactics"));
         });
 
-        document.querySelectorAll("[data-jump-view]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const view = btn.dataset.jumpView;
-            if (view === "scouting" || view === "tactics") {
-              navigateToView(view);
-              return;
-            }
-            pushViewUrl(view);
-            applyActiveView(view);
-            const targetSec = document.querySelector(`main > section[data-section="${view}"]`);
-            if (targetSec) targetSec.scrollIntoView({ behavior: "smooth" });
-          });
+        document.querySelectorAll("[data-open-methodology]").forEach((btn) => {
+          btn.addEventListener("click", () => navigateToView("methodology"));
         });
 
         el("openDemoBtn").addEventListener("click", () => {
-          pushViewUrl("methodology");
-          applyActiveView("methodology");
-          const card = el("demoCard");
-          if (card) card.scrollIntoView({ behavior: "smooth" });
+          navigateToView("methodology");
+          setTimeout(() => {
+            const card = el("demoCard");
+            if (card) card.scrollIntoView({ behavior: "smooth" });
+          }, 50);
         });
       }
 
