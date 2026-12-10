@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KGXScout — Radar Scouting</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        <div class="brand-logo">KGX</div>
+        <div>
+          <div class="brand-title">KGXScout</div>
+          <div class="brand-sub">Football Intelligence • Scouting • Pregătire Tactică</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigare principală">
+        <a class="nav-btn" href="./index.html">Acasă</a>
+        <a class="nav-btn" href="./tactics.html">Asistent Tactic</a>
+        <a class="nav-btn active" href="./scouting.html">Radar Scouting</a>
+        <a class="nav-btn" href="./methodology.html">Metodologie &amp; Clienți</a>
+        <a class="btn-cta-top" href="./methodology.html">Solicită Demo / Raport</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="section-header">
+        <div>
+          <h2>Radar Scouting — Subevaluați, Înlocuitori &amp; Shortlist</h2>
+          <p>Filtrează jucătorii după post, orizont de dezvoltare și raport calitate/valoare; salvează profiluri în shortlist.</p>
+        </div>
+        <span class="meta-pill" id="radarMetaInfo">Se încarcă players.json...</span>
+      </div>
+
+      <div class="kpi-grid" style="margin-bottom: 18px;">
+        <div class="kpi-card">
+          <div class="kpi-label">Jucători în Radar</div>
+          <div class="kpi-value" id="radarKpiPlayers">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Ținte Subevaluate</div>
+          <div class="kpi-value" id="radarKpiUndervalued">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">În Shortlist</div>
+          <div class="kpi-value" id="radarKpiShortlist">0</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <label class="field">
+          Tip echipă
+          <select id="filterEntity">
+            <option value="all">Toate (Club + Națională)</option>
+            <option value="club">Doar Cluburi</option>
+            <option value="national">Doar Naționale</option>
+          </select>
+        </label>
+
+        <label class="field">
+          Post
+          <select id="filterPos">
+            <option value="ALL">Toate posturile</option>
+            <option value="GK">GK</option>
+            <option value="CB">CB</option>
+            <option value="CM">CM</option>
+            <option value="ST">ST</option>
+          </select>
+        </label>
+
+        <label class="field">
+          Orizont
+          <select id="filterHorizon">
+            <option value="ALL">Toate orizonturile</option>
+            <option value="Prezent">Prezent</option>
+            <option value="Prezent & Viitor">Prezent &amp; Viitor</option>
+            <option value="Viitor">Viitor</option>
+          </select>
+        </label>
+
+        <label class="field">
+          Căutare
+          <input type="text" id="filterSearch" placeholder="Jucător, club, ligă..." />
+        </label>
+
+        <label class="field" style="flex-direction: row; align-items: center; gap: 6px; padding-bottom: 7px; cursor: pointer;">
+          <input type="checkbox" id="filterUndervalued" />
+          <span>Doar subevaluați</span>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Jucător</th>
+                <th>Post</th>
+                <th>KGX</th>
+                <th>Est. €M</th>
+                <th>xG+xA/90</th>
+                <th>Orizont</th>
+                <th>Acțiuni</th>
+              </tr>
+            </thead>
+            <tbody id="playersTableBody"></tbody>
+          </table>
+        </div>
+
+        <div style="display: grid; gap: 16px; align-content: start;">
+          <div class="subcard" id="replacementsBox">
+            <h3>Înlocuitori / Succesiune de Lot</h3>
+            <p class="muted">Apasă „Înlocuitori” pe un jucător din tabel pentru alternative.</p>
+          </div>
+
+          <div class="subcard" id="shortlistBox">
+            <h3>Shortlist &amp; Observații Factorul Uman</h3>
+            <div id="shortlistItems">
+              <p class="muted">Niciun jucător salvat încă în shortlist.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
