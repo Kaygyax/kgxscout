@@ -3,7 +3,7 @@
 
   const SAMPLE_ALGO_DATA = [
     {
-      player_name: "Jucător A (Liga 2 Belgia)",
+      player_name: "Jucator A (Liga 2 Belgia)",
       position: "CM",
       age: 20,
       minutes_played: 1450,
@@ -13,10 +13,10 @@
       progressive_actions_90: 9.8,
       defensive_pressure_90: 18.2,
       injury_days_last_year: 5,
-      growth_rate: 0.22,
+      growth_rate: 0.22
     },
     {
-      player_name: "Jucător B (Premier League)",
+      player_name: "Jucator B (Premier League)",
       position: "CM",
       age: 27,
       minutes_played: 2100,
@@ -26,10 +26,10 @@
       progressive_actions_90: 10.1,
       defensive_pressure_90: 17.5,
       injury_days_last_year: 12,
-      growth_rate: 0.02,
+      growth_rate: 0.02
     },
     {
-      player_name: "Jucător C (Superliga România)",
+      player_name: "Jucator C (Superliga Romania)",
       position: "CM",
       age: 19,
       minutes_played: 1200,
@@ -39,8 +39,8 @@
       progressive_actions_90: 8.9,
       defensive_pressure_90: 19.5,
       injury_days_last_year: 0,
-      growth_rate: 0.30,
-    },
+      growth_rate: 0.30
+    }
   ];
 
   let dataset = { players: [], teams: {}, updatedAt: "" };
@@ -59,11 +59,12 @@
     getAll() {
       try {
         return JSON.parse(localStorage.getItem(SHORTLIST_KEY) || "{}");
-      } catch {
+      } catch (e) {
         return {};
       }
     },
-    save(player, meta = {}) {
+    save(player, meta) {
+      const m = meta || {};
       const all = this.getAll();
       const key = `${player.teamId ?? "0"}_${player.id ?? player.name}`;
       all[key] = {
@@ -75,8 +76,8 @@
         club: player.club,
         kgxScore: player.kgxScore,
         horizon: player.horizon || "Prezent",
-        status: meta.status || "Urmărit live",
-        note: meta.note || "",
+        status: m.status || "Urmarit live",
+        note: m.note || ""
       };
       localStorage.setItem(SHORTLIST_KEY, JSON.stringify(all));
     },
@@ -84,7 +85,7 @@
       const all = this.getAll();
       delete all[key];
       localStorage.setItem(SHORTLIST_KEY, JSON.stringify(all));
-    },
+    }
   };
 
   function setupShowcaseImageFallback() {
@@ -94,9 +95,10 @@
       "./Gemini_Generated_Image.jpeg",
       "./kgx-banner.jpg",
       "./Gemini_Generated_Image.jpg",
-      "https://kgxscout.com/Gemini_Generated_Image.jpeg",
+      "https://kgxscout.com/Gemini_Generated_Image.jpeg"
     ];
     let idx = 0;
+    img.src = fallbacks[0];
     img.addEventListener("error", () => {
       idx += 1;
       if (idx < fallbacks.length) {
@@ -157,7 +159,7 @@
       return {
         ...p,
         id: p.id ?? `p_${i}`,
-        name: p.name || p.player_name || `Jucător #${i + 1}`,
+        name: p.name || p.player_name || `Jucator #${i + 1}`,
         pos: p.pos || p.position || "CM",
         club: p.club || p.team || p.league || "Club necunoscut",
         entityType: p.entityType || "club",
@@ -170,12 +172,12 @@
         valueIndex,
         isUndervalued,
         sampleReliability:
-          p.sampleReliability || (mins >= 1500 ? "Consolidat" : mins >= 540 ? "Moderat" : "Eșantion mic"),
+          p.sampleReliability || (mins >= 1500 ? "Consolidat" : mins >= 540 ? "Moderat" : "Esantion mic"),
         tacticalIndices: p.tacticalIndices || {
           defensive: Number(Math.min(100, duels * 0.8 + defVal * 12).toFixed(1)),
           attacking: Number(Math.min(100, (xg + xa) * 45 + progPass * 6).toFixed(1)),
-          transition: Number(Math.min(100, (progPass + progCarry) * 9 + kgxScore * 0.35).toFixed(1)),
-        },
+          transition: Number(Math.min(100, (progPass + progCarry) * 9 + kgxScore * 0.35).toFixed(1))
+        }
       };
     });
   }
@@ -192,11 +194,11 @@
       if (!map[key]) {
         map[key] = {
           teamId: p.teamId ?? key,
-          name: p.team || p.club || "Echipă",
+          name: p.team || p.club || "Echipa",
           league: p.league || "",
           entityType: p.entityType || "club",
           levelFactor: p.leagueFactor ?? 0.85,
-          playStyle: p.playStyle || "possession",
+          playStyle: p.playStyle || "possession"
         };
       }
     }
@@ -229,22 +231,22 @@
     const oppStyle = oppTeamObj.playStyle || "possession";
 
     let formation = "4-3-3";
-    let approach = "Control echilibrat și progresie organizată pe benzi.";
+    let approach = "Control echilibrat si progresie organizata pe benzi.";
     const rationale = [];
 
     if (oppFactor - myFactor >= 0.08 || oppStyle === "possession") {
       formation = "5-3-2";
-      approach = "Bloc compact + tranziții rapide pe spațiile lăsate de adversar.";
+      approach = "Bloc compact + tranzitii rapide pe spatiile lasate de adversar.";
       rationale.push(`Adversar identificat: ${oppName} (coeficient nivel ${oppFactor.toFixed(2)}, stil ${oppStyle}).`);
-      rationale.push(`Formație recomandată pentru ${myName}: ${formation} — densitate centrală și ieșiri rapide pe contraatac.`);
+      rationale.push(`Formatie recomandata pentru ${myName}: ${formation} - densitate centrala si iesiri rapide pe contraatac.`);
     } else if (myFactor - oppFactor >= 0.06) {
       formation = "4-2-3-1";
-      approach = "Presing susținut, posesie superioară și creație între linii.";
+      approach = "Presing sustinut, posesie superioara si creatie intre linii.";
       rationale.push(`${myName} are avantaj de nivel (${myFactor.toFixed(2)} vs ${oppFactor.toFixed(2)}).`);
-      rationale.push(`Formație recomandată: ${formation} — dublu pivot pentru echilibru și trei oameni ofensivi de creație.`);
+      rationale.push(`Formatie recomandata: ${formation} - dublu pivot pentru echilibru si trei oameni ofensivi de creatie.`);
     } else {
-      rationale.push(`Duel echilibrat între ${myName} și ${oppName}.`);
-      rationale.push(`Formație recomandată: ${formation} — echilibru între presing, tranziție și densitate la mijloc.`);
+      rationale.push(`Duel echilibrat intre ${myName} si ${oppName}.`);
+      rationale.push(`Formatie recomandata: ${formation} - echilibru intre presing, tranzitie si densitate la mijloc.`);
     }
 
     const squadPool = players.filter((p) => String(p.teamId) === String(myTeamId));
@@ -313,8 +315,8 @@
     const oppSel = el("opponentTeamSelect");
 
     if (!list.length) {
-      mySel.innerHTML = `<option value="">Nicio echipă</option>`;
-      oppSel.innerHTML = `<option value="">Nicio echipă</option>`;
+      mySel.innerHTML = `<option value="">Nicio echipa</option>`;
+      oppSel.innerHTML = `<option value="">Nicio echipa</option>`;
       renderMatchSquad();
       return;
     }
@@ -331,16 +333,16 @@
     const oppId = el("opponentTeamSelect").value;
 
     if (!myId) {
-      el("tacticSummary").innerHTML = `<p class="muted">Nu există echipe disponibile în categoria selectată.</p>`;
-      el("startingXIList").innerHTML = `<p class="muted">Niciun jucător disponibil.</p>`;
-      el("benchList").innerHTML = `<p class="muted">Nicio rezervă disponibilă.</p>`;
+      el("tacticSummary").innerHTML = `<p class="muted">Nu exista echipe disponibile in categoria selectata.</p>`;
+      el("startingXIList").innerHTML = `<p class="muted">Niciun jucator disponibil.</p>`;
+      el("benchList").innerHTML = `<p class="muted">Nicio rezerva disponibila.</p>`;
       return;
     }
 
     const plan = buildSquad(dataset.players || [], dataset.teams || {}, myId, oppId);
     el("tacticSummary").innerHTML = `
       <div>
-        <span class="badge b-val">Formație recomandată: ${plan.formation}</span>
+        <span class="badge b-val">Formatie recomandata: ${plan.formation}</span>
         <span class="badge b-pos">${plan.myName} vs ${plan.oppName}</span>
       </div>
       <p style="margin: 8px 0 6px;"><strong>Abordare:</strong> ${plan.approach}</p>
@@ -348,14 +350,14 @@
     `;
     el("startingXIList").innerHTML = plan.startingXI.length
       ? `<ol class="squad-list">${plan.startingXI
-          .map((p) => `<li><strong>${p.name}</strong> <span class="badge b-pos">${p.assignedRole}</span> <span class="muted">Fit: <strong>${p.matchFitScore}</strong> • KGX: ${p.kgxScore} • ${p.horizon}</span></li>`)
+          .map((p) => `<li><strong>${p.name}</strong> <span class="badge b-pos">${p.assignedRole}</span> <span class="muted">Fit: <strong>${p.matchFitScore}</strong> • KGX: ${p.kgxScore} •${p.horizon}</span></li>`)
           .join("")}</ol>`
-      : `<p class="muted">Nu există suficienți jucători pentru Primul 11.</p>`;
+      : `<p class="muted">Nu exista suficienti jucatori pentru Primul 11.</p>`;
     el("benchList").innerHTML = plan.bench.length
       ? `<ul class="squad-list">${plan.bench
-          .map((p) => `<li><strong>${p.name}</strong> <span class="badge b-warn">${p.pos}</span> <span class="muted">Fit: <strong>${p.matchFitScore}</strong> • KGX: ${p.kgxScore} • ${p.horizon}</span></li>`)
+          .map((p) => `<li><strong>${p.name}</strong> <span class="badge b-warn">${p.pos}</span> <span class="muted">Fit: <strong>${p.matchFitScore}</strong> • KGX: ${p.kgxScore} •${p.horizon}</span></li>`)
           .join("")}</ul>`
-      : `<p class="muted">Nicio rezervă disponibilă.</p>`;
+      : `<p class="muted">Nicio rezerva disponibila.</p>`;
   }
 
   function filterPlayers(players, filters) {
@@ -379,7 +381,7 @@
     if (Array.isArray(target.similarPlayers) && target.similarPlayers.length > 0) {
       return target.similarPlayers.map((sp) => ({
         ...sp,
-        fitScore: Math.max(60, Math.min(99, Math.round(100 - Math.abs((sp.kgxScore ?? 70) - (target.kgxScore ?? 70)) * 2.5))),
+        fitScore: Math.max(60, Math.min(99, Math.round(100 - Math.abs((sp.kgxScore ?? 70) - (target.kgxScore ?? 70)) * 2.5)))
       }));
     }
     return players
@@ -396,13 +398,13 @@
     if (!selectedPlayer || !el("replacementsBox")) return;
     const matches = getReplacements(dataset.players || [], selectedPlayer);
     el("replacementsBox").innerHTML = `
-      <h3>Înlocuitori pentru ${selectedPlayer.name} (${selectedPlayer.pos})</h3>
+      <h3>Inlocuitori pentru ${selectedPlayer.name} (${selectedPlayer.pos})</h3>
       ${
         matches.length
           ? `<ul class="squad-list">${matches
-              .map((m) => `<li><strong>${m.name}</strong> <span class="muted">(${m.club || "Club"}, ${m.age ?? "?"} ani)</span><br/><span class="badge b-val">Fit ${m.fitScore}%</span><span class="badge b-hor">${m.horizon || "Prezent"}</span><span class="muted">KGX ${m.kgxScore} • Est. €${m.price ?? "?"}M</span></li>`)
+              .map((m) => `<li><strong>${m.name}</strong> <span class="muted">(${m.club || "Club"}, ${m.age ?? "?"} ani)</span><br/><span class="badge b-val">Fit ${m.fitScore}%</span><span class="badge b-hor">${m.horizon || "Prezent"}</span><span class="muted">KGX ${m.kgxScore} • Est. EUR ${m.price ?? "?"}M</span></li>`)
               .join("")}</ul>`
-          : `<p class="muted">Nu s-au găsit alternative similare pe acest post.</p>`
+          : `<p class="muted">Nu s-au gasit alternative similare pe acest post.</p>`
       }
     `;
   }
@@ -412,7 +414,7 @@
     const items = Object.values(ShortlistStore.getAll());
     updateKPIs();
     if (!items.length) {
-      el("shortlistItems").innerHTML = `<p class="muted">Niciun jucător salvat încă în shortlist.</p>`;
+      el("shortlistItems").innerHTML = `<p class="muted">Niciun jucator salvat inca in shortlist.</p>`;
       return;
     }
     el("shortlistItems").innerHTML = items
@@ -424,9 +426,9 @@
             <span class="badge b-pos">${it.pos}</span>
             <span class="badge b-val">${it.status}</span>
             <div class="muted">${it.club} • KGX ${it.kgxScore} • ${it.horizon}</div>
-            <div style="margin-top: 4px; font-size: 0.85rem;">${it.note || "Fără notiță"}</div>
+            <div style="margin-top: 4px; font-size: 0.85rem;">${it.note || "Fara notita"}</div>
           </div>
-          <button type="button" class="btn-ghost" data-remove-key="${it.key}">Șterge</button>
+          <button type="button" class="btn-ghost" data-remove-key="${it.key}">Sterge</button>
         </div>`
       )
       .join("");
@@ -445,11 +447,11 @@
       pos: el("filterPos").value,
       horizon: el("filterHorizon").value,
       onlyUndervalued: el("filterUndervalued").checked,
-      search: el("filterSearch").value,
+      search: el("filterSearch").value
     }).slice(0, 80);
 
     if (!currentFilteredPlayers.length) {
-      el("playersTableBody").innerHTML = `<tr><td colspan="7" class="muted">Nu există jucători care să corespundă filtrelor.</td></tr>`;
+      el("playersTableBody").innerHTML = `<tr><td colspan="7" class="muted">Nu exista jucatori care sa corespunda filtrelor.</td></tr>`;
       return;
     }
 
@@ -465,11 +467,11 @@
             </td>
             <td><span class="badge b-pos">${p.pos}</span></td>
             <td><span class="score-pill">${p.kgxScore}</span></td>
-            <td>${p.price != null ? `€${p.price}M` : "—"}</td>
+            <td>${p.price != null ? `EUR ${p.price}M` : "-"}</td>
             <td>${contrib90}</td>
             <td><span class="badge b-hor">${p.horizon}</span></td>
             <td>
-              <button type="button" class="btn-ghost" data-rep-idx="${idx}">Înlocuitori</button>
+              <button type="button" class="btn-ghost" data-rep-idx="${idx}">Inlocuitori</button>
               <button type="button" class="btn-ghost" data-save-idx="${idx}">Shortlist</button>
             </td>
           </tr>`;
@@ -486,8 +488,8 @@
     el("playersTableBody").querySelectorAll("[data-save-idx]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const p = currentFilteredPlayers[Number(btn.dataset.saveIdx)];
-        const note = prompt(`Notiță scouting / profil psihologic pentru ${p.name}:`, "Urmărit pentru selecție / transfer") ?? "";
-        ShortlistStore.save(p, { status: "Urmărit live", note });
+        const note = prompt(`Notita scouting / profil psihologic pentru ${p.name}:`, "Urmarit pentru selectie / transfer") ?? "";
+        ShortlistStore.save(p, { status: "Urmarit live", note });
         renderShortlist();
       });
     });
@@ -563,133 +565,4 @@
       age: Number(p.age ?? 24),
       minutes_played: Number(p.mins ?? 0),
       market_value_eur: Number(p.price ?? 5) * 1000000,
-      league_elo: Math.round(1850 * Math.pow(Number(p.leagueFactor ?? 0.82), 1 / 1.5)),
-      vaep_per_90: Number((Number(p.xg ?? 0) + Number(p.xa ?? 0)).toFixed(2)),
-      progressive_actions_90: Number((Number(p.progPass ?? 0) + Number(p.progCarry ?? 0)).toFixed(2)),
-      defensive_pressure_90: Number((Number(p.duels ?? 50) * 0.3).toFixed(2)),
-      injury_days_last_year: Number(p.injuryDays ?? 5),
-      growth_rate: Number(p.age ?? 24) <= 21 ? 0.25 : Number(p.age ?? 24) <= 23 ? 0.14 : 0.03,
-    }));
-  }
-
-  function renderAlgorithmResults() {
-    if (!el("algoResultsBody")) return;
-    const source = el("algoDataSource").value;
-    const targetElo = Number(el("algoTargetElo").value || 1850);
-    const weights = {
-      vaep: Number(el("algoWeightVaep").value || 0.45),
-      progression: Number(el("algoWeightProg").value || 0.30),
-      pressure: Number(el("algoWeightPress").value || 0.25),
-    };
-    const inputRows = source === "live" && dataset.players.length > 0 ? mapLivePlayersToAlgoRows(dataset.players) : SAMPLE_ALGO_DATA;
-    const results = new KGXScoutAlgorithmJS(targetElo).runScoutingModel(inputRows, weights).slice(0, 40);
-
-    if (el("algoResultBadge")) el("algoResultBadge").textContent = `${results.length} jucători evaluați`;
-    if (!results.length) {
-      el("algoResultsBody").innerHTML = `<tr><td colspan="8" class="muted">Nu există jucători cu minim 600 minute jucate.</td></tr>`;
-      return;
-    }
-
-    el("algoResultsBody").innerHTML = results
-      .map(
-        (r) => `
-        <tr>
-          <td class="player-cell"><strong>${r.player_name}</strong></td>
-          <td><span class="badge b-pos">${r.position}</span></td>
-          <td>${r.age} ani</td>
-          <td>€${(r.market_value_eur / 1000000).toFixed(2)}M</td>
-          <td>${r.league_factor.toFixed(3)}</td>
-          <td>${r.age_factor.toFixed(3)}</td>
-          <td><span class="score-pill">${r.KGX_Score.toFixed(2)}</span></td>
-          <td><span class="badge b-val">${r.Alpha_Value.toFixed(2)}</span></td>
-        </tr>`
-      )
-      .join("");
-  }
-
-  async function fetchPlayersDataset() {
-    const urls = [`./players.json?v=${Date.now()}`, `https://kgxscout.com/players.json?v=${Date.now()}`];
-    let lastErr = null;
-    for (const url of urls) {
-      try {
-        const res = await fetch(url, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return await res.json();
-      } catch (err) {
-        lastErr = err;
-      }
-    }
-    throw lastErr || new Error("Nu s-a putut încărca players.json");
-  }
-
-  async function init() {
-    setupShowcaseImageFallback();
-    updateKPIs();
-    populateTeamSelectors();
-    renderTable();
-    renderShortlist();
-    renderAlgorithmResults();
-
-    try {
-      const raw = await fetchPlayersDataset();
-      const rawPlayers = extractPlayersArray(raw);
-      const players = enrichPlayers(rawPlayers);
-      const teams = normalizeTeams(raw && typeof raw === "object" ? raw : {}, players);
-      dataset = {
-        updatedAt: (raw && raw.updatedAt) || "",
-        players,
-        teams,
-      };
-
-      setStatusText(
-        `Ultima actualizare: ${dataset.updatedAt || "N/A"} • ${players.length} jucători • ${Object.keys(teams).length} echipe`
-      );
-      if (el("emptyNotice")) el("emptyNotice").classList.toggle("hidden", players.length > 0);
-    } catch (err) {
-      setStatusText(`players.json indisponibil (${err && err.message ? err.message : "eroare"})`);
-      if (el("emptyNotice")) el("emptyNotice").classList.remove("hidden");
-    }
-
-    updateKPIs();
-    populateTeamSelectors();
-    renderTable();
-    renderShortlist();
-    renderAlgorithmResults();
-  }
-
-  if (el("tacticScope")) el("tacticScope").addEventListener("change", populateTeamSelectors);
-  if (el("myTeamSelect")) el("myTeamSelect").addEventListener("change", renderMatchSquad);
-  if (el("opponentTeamSelect")) el("opponentTeamSelect").addEventListener("change", renderMatchSquad);
-  if (el("buildSquadBtn")) el("buildSquadBtn").addEventListener("click", renderMatchSquad);
-
-  ["filterEntity", "filterPos", "filterHorizon", "filterUndervalued", "filterSearch"].forEach((id) => {
-    if (el(id)) {
-      el(id).addEventListener("input", renderTable);
-      el(id).addEventListener("change", renderTable);
-    }
-  });
-
-  ["algoDataSource", "algoTargetElo", "algoWeightVaep", "algoWeightProg", "algoWeightPress"].forEach((id) => {
-    if (el(id)) {
-      el(id).addEventListener("input", renderAlgorithmResults);
-      el(id).addEventListener("change", renderAlgorithmResults);
-    }
-  });
-  if (el("runAlgoBtn")) el("runAlgoBtn").addEventListener("click", renderAlgorithmResults);
-
-  if (el("copyPythonBtn") && el("pythonSourceCode")) {
-    el("copyPythonBtn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(el("pythonSourceCode").textContent);
-        el("copyPythonBtn").textContent = "Copiat!";
-        setTimeout(() => {
-          el("copyPythonBtn").textContent = "Copiază codul Python";
-        }, 2000);
-      } catch {
-        el("copyPythonBtn").textContent = "Selectează și apasă Ctrl+C";
-      }
-    });
-  }
-
-  init();
-})();
+      league_elo: Math.round(1850 * Math
