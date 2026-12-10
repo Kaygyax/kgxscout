@@ -882,8 +882,24 @@
     return tryNext(null);
   }
 
+  function bindEvents() {
+    if (el("tacticScope")) el("tacticScope").addEventListener("change", populateTeamSelectors);
+    if (el("myTeamSelect")) el("myTeamSelect").addEventListener("change", renderMatchSquad);
+    if (el("opponentTeamSelect")) el("opponentTeamSelect").addEventListener("change", renderMatchSquad);
+    if (el("buildSquadBtn")) el("buildSquadBtn").addEventListener("click", renderMatchSquad);
+
+    if (el("filterEntity")) el("filterEntity").addEventListener("change", renderTable);
+    if (el("filterPos")) el("filterPos").addEventListener("change", renderTable);
+    if (el("filterHorizon")) el("filterHorizon").addEventListener("change", renderTable);
+    if (el("filterUndervalued")) el("filterUndervalued").addEventListener("change", renderTable);
+    if (el("filterSearch")) el("filterSearch").addEventListener("input", renderTable);
+
+    if (el("runAlgoBtn")) el("runAlgoBtn").addEventListener("click", renderAlgorithmResults);
+  }
+
   function init() {
     setupShowcaseImageFallback();
+    bindEvents();
     updateKPIs();
     populateTeamSelectors();
     renderTable();
@@ -895,59 +911,55 @@
         var rawPlayers = extractPlayersArray(raw);
         var players = enrichPlayers(rawPlayers);
         var teams = normalizeTeams(raw && typeof raw === "object" ? raw : {}, players);
+        var updatedAt = raw && typeof raw === "object" && raw.updatedAt ? raw.updatedAt : "";
+
         dataset = {
-          updatedAt: (raw && raw.updatedAt) || "",
           players: players,
-          teams: teams
+          teams: teams,
+          updatedAt: updatedAt
         };
 
-        setStatusText(
+        var teamsCount = Object.keys(teams).length;
+        var status =
           "Ultima actualizare: " +
-            (dataset.updatedAt || "N/A") +
-            " • " +
-            players.length +
-            " jucatori • " +
-            Object.keys(teams).length +
-            " echipe"
-        );
-        if (el("emptyNotice")) el("emptyNotice").classList.toggle("hidden", players.length > 0);
-      })
-      .catch(function (err) {
-        setStatusText("players.json indisponibil (" + (err && err.message ? err.message : "eroare") + ")");
-        if (el("emptyNotice")) el("emptyNotice").classList.remove("hidden");
-      })
-      .then(function () {
+          (updatedAt || "recent") +
+          " • " +
+          players.length +
+          " jucatori • " +
+          teamsCount +
+          " echipe";
+        setStatusText(status);
+
+        if (el("emptyNotice")) {
+          if (players.length === 0) el("emptyNotice").classList.remove("hidden");
+          else el("emptyNotice").classList.add("hidden");
+        }
+
         updateKPIs();
         populateTeamSelectors();
         renderTable();
         renderShortlist();
         renderAlgorithmResults();
+      })
+      .catch(function (err) {
+        setStatusText("Eroare la incarcarea players.json (" + (err && err.message ? err.message : "necunoscuta") + ")");
+        if (el("emptyNotice")) el("emptyNotice").classList.remove("hidden");
       });
   }
 
-  if (el("tacticScope")) el("tacticScope").addEventListener("change", populateTeamSelectors);
-  if (el("myTeamSelect")) el("myTeamSelect").addEventListener("change", renderMatchSquad);
-  if (el("opponentTeamSelect")) el("opponentTeamSelect").addEventListener("change", renderMatchSquad);
-  if (el("buildSquadBtn")) el("buildSquadBtn").addEventListener("click", renderMatchSquad);
-
-  var filterIds = ["filterEntity", "filterPos", "filterHorizon", "filterUndervalued", "filterSearch"];
-  for (var i = 0; i < filterIds.length; i++) {
-    var fNode = el(filterIds[i]);
-    if (fNode) {
-      fNode.addEventListener("input", renderTable);
-      fNode.addEventListener("change", renderTable);
-    }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
   }
 
-  var algoIds = ["algoDataSource", "algoTargetElo", "algoWeightVaep", "algoWeightProg", "algoWeightPress"];
-  for (var j = 0; j < algoIds.length; j++) {
-    var aNode = el(algoIds[j]);
-    if (aNode) {
-      aNode.addEventListener("input", renderAlgorithmResults);
-      aNode.addEventListener("change", renderAlgorithmResults);
-    }
-  }
-  if (el("runAlgoBtn")) el("runAlgoBtn").addEventListener("click", renderAlgorithmResults);
+  (function ensureAiAgentLoaded() {
+    if (document.getElementById("kgxAiRoot")) return;
+    if (document.querySelector('script[src$="ai-agent.js"]')) return;
 
-  init();
+    var s = document.createElement("script");
+    s.src = "./ai-agent.js";
+    s.defer = true;
+    (document.body || document.documentElement).appendChild(s);
+  })();
 })();
