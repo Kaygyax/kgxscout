@@ -3,22 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KGXScout — Football Scouting &amp; Tactical Assistant</title>
+  <title>KGXScout — Football Intelligence, Scouting &amp; Tactical Suite</title>
   <style>
     :root {
-      --bg: #070b12;
-      --surface: #0e1622;
-      --surface-2: #152030;
-      --surface-3: #1c2b40;
-      --text: #f1f5f9;
+      --bg: #060a11;
+      --surface: #0d1522;
+      --surface-2: #131f31;
+      --surface-3: #1a2a42;
+      --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #10b981;
       --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
       --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
       --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
       --purple: #a78bfa;
-      --border: #233348;
-      --radius: 14px;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --border: #22344d;
+      --radius: 16px;
     }
 
     * {
@@ -32,26 +36,32 @@
     body {
       margin: 0;
       font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.08), transparent 40%),
-                  radial-gradient(circle at top left, rgba(56, 189, 248, 0.08), transparent 45%),
-                  var(--bg);
+      background:
+        radial-gradient(circle at 85% 5%, rgba(16, 185, 129, 0.12), transparent 36%),
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.12), transparent 40%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+    }
+
+    a {
+      color: var(--sky);
+      text-decoration: none;
     }
 
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 40;
-      backdrop-filter: blur(12px);
-      background: rgba(7, 11, 18, 0.9);
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(6, 10, 17, 0.9);
       border-bottom: 1px solid var(--border);
     }
 
     .topbar-inner {
-      max-width: 1380px;
+      max-width: 1420px;
       margin: 0 auto;
-      padding: 14px 20px;
+      padding: 13px 22px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -66,25 +76,26 @@
     }
 
     .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
       background: linear-gradient(135deg, var(--accent), var(--sky));
       display: grid;
       place-items: center;
-      color: #04130c;
+      color: #03150c;
       font-weight: 900;
-      font-size: 1rem;
+      font-size: 1.02rem;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.22);
     }
 
     .brand-title {
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
     .brand-sub {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
     }
 
@@ -92,66 +103,142 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
 
     .nav-btn {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 8px 13px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.16s ease;
     }
 
     .nav-btn:hover {
       background: var(--surface-2);
-      border-color: #334a66;
+      border-color: #365075;
     }
 
     .nav-btn.active {
       background: var(--accent);
-      color: #041b0e;
+      color: #03190d;
       border-color: var(--accent);
     }
 
+    .btn-cta-top {
+      background: linear-gradient(135deg, var(--sky), #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .container {
-      max-width: 1380px;
+      max-width: 1420px;
       margin: 0 auto;
-      padding: 22px 20px 56px;
+      padding: 24px 22px 68px;
       display: grid;
       gap: 24px;
     }
 
     .hero {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.08)), var(--surface);
+      background:
+        linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.09) 55%, rgba(167, 139, 250, 0.07)),
+        var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 26px;
       display: grid;
-      gap: 16px;
+      gap: 20px;
     }
 
-    .hero-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
 
     .hero h1 {
-      margin: 0 0 6px;
-      font-size: 1.55rem;
-      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      font-size: 1.85rem;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
     }
 
     .hero p {
-      margin: 0;
+      margin: 0 0 16px;
       color: var(--muted);
-      max-width: 780px;
-      font-size: 0.92rem;
+      font-size: 0.96rem;
+      max-width: 720px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .subdomain-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .subdomain-box-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--sky);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .subdomain-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(6, 10, 17, 0.55);
+      border: 1px solid rgba(34, 52, 77, 0.8);
+      font-size: 0.82rem;
+    }
+
+    .subdomain-host {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #e2e8f0;
+      font-size: 0.78rem;
     }
 
     .meta-pill {
@@ -161,53 +248,57 @@
       padding: 6px 12px;
       font-size: 0.8rem;
       color: var(--muted);
+      display: inline-block;
     }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
     }
 
     .kpi-card {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 12px 14px;
+      border-radius: 12px;
+      padding: 14px 16px;
     }
 
     .kpi-label {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
 
     .kpi-value {
-      font-size: 1.35rem;
+      font-size: 1.45rem;
       font-weight: 800;
-      margin-top: 2px;
+      margin-top: 3px;
     }
 
     section.panel {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px;
     }
 
     .section-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 14px;
+      align-items: flex-end;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(34, 52, 77, 0.7);
     }
 
     .section-header h2 {
-      margin: 0;
-      font-size: 1.2rem;
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+      letter-spacing: -0.015em;
     }
 
     .section-header p {
@@ -219,7 +310,7 @@
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 16px;
       align-items: flex-end;
     }
@@ -234,13 +325,14 @@
 
     select,
     input[type="text"],
+    input[type="email"],
     input[type="number"],
     textarea {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px 11px;
+      border-radius: 10px;
+      padding: 9px 12px;
       font-size: 0.88rem;
       outline: none;
     }
@@ -253,10 +345,10 @@
 
     button.btn-primary {
       background: var(--accent);
-      color: #041d0f;
+      color: #031c0f;
       border: none;
-      border-radius: 9px;
-      padding: 9px 15px;
+      border-radius: 10px;
+      padding: 9px 16px;
       font-weight: 700;
       font-size: 0.88rem;
       cursor: pointer;
@@ -266,13 +358,28 @@
       background: var(--accent-hover);
     }
 
+    button.btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button.btn-secondary:hover {
+      background: var(--surface-3);
+    }
+
     button.btn-ghost {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 10px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -293,16 +400,22 @@
       gap: 14px;
     }
 
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
     .subcard {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 16px;
     }
 
     .subcard h3 {
-      margin: 0 0 10px;
-      font-size: 1rem;
+      margin: 0 0 8px;
+      font-size: 1.02rem;
     }
 
     .badge {
@@ -310,29 +423,29 @@
       align-items: center;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       margin-right: 5px;
       margin-bottom: 3px;
     }
 
     .b-pos {
-      background: rgba(56, 189, 248, 0.16);
+      background: var(--sky-soft);
       color: #7dd3fc;
     }
 
     .b-val {
-      background: rgba(16, 185, 129, 0.18);
+      background: var(--accent-soft);
       color: #6ee7b7;
     }
 
     .b-hor {
-      background: rgba(167, 139, 250, 0.18);
+      background: var(--purple-soft);
       color: #ddd6fe;
     }
 
     .b-warn {
-      background: rgba(245, 158, 11, 0.18);
+      background: var(--amber-soft);
       color: #fcd34d;
     }
 
@@ -354,7 +467,7 @@
 
     .table-wrap {
       overflow-x: auto;
-      border-radius: 11px;
+      border-radius: 12px;
       border: 1px solid var(--border);
     }
 
@@ -375,13 +488,13 @@
 
     td.player-cell {
       white-space: normal;
-      min-width: 190px;
+      min-width: 195px;
     }
 
     th {
-      background: #101926;
+      background: #0e1623;
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -395,7 +508,7 @@
       padding: 2px 8px;
       border-radius: 7px;
       font-weight: 800;
-      background: rgba(16, 185, 129, 0.18);
+      background: var(--accent-soft);
       color: #6ee7b7;
     }
 
@@ -403,14 +516,24 @@
       border: 1px solid rgba(245, 158, 11, 0.45);
       background: rgba(245, 158, 11, 0.1);
       color: #fde68a;
-      border-radius: 11px;
-      padding: 12px 15px;
+      border-radius: 12px;
+      padding: 13px 16px;
       font-size: 0.88rem;
+    }
+
+    .success-banner {
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #a7f3d0;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      margin-top: 10px;
     }
 
     .muted {
       color: var(--muted);
-      font-size: 0.82rem;
+      font-size: 0.83rem;
     }
 
     .hidden {
@@ -425,29 +548,70 @@
         <div class="brand-logo">KGX</div>
         <div>
           <div class="brand-title">KGXScout</div>
-          <div class="brand-sub">Scouting Data-Driven &amp; Asistent Tactic</div>
+          <div class="brand-sub">Football Intelligence • Scouting • Pregătire Tactică</div>
         </div>
       </div>
 
       <nav class="nav-links" aria-label="Navigare principală">
-        <button type="button" class="nav-btn active" data-view="all">Totul pe o pagină</button>
+        <button type="button" class="nav-btn active" data-view="all">Platforma Completă</button>
         <button type="button" class="nav-btn" data-view="tactics">Asistent Tactic</button>
         <button type="button" class="nav-btn" data-view="scouting">Radar Scouting</button>
-        <button type="button" class="nav-btn" data-view="methodology">Algoritm &amp; Metodologie</button>
+        <button type="button" class="nav-btn" data-view="methodology">Metodologie &amp; Clienți</button>
+        <button type="button" class="btn-cta-top" id="openDemoBtn">Solicită Demo / Raport</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <div class="hero-top">
+      <div class="hero-grid">
         <div>
-          <h1>KGXScout — Platformă de Scouting &amp; Pregătire Tactică</h1>
+          <div class="eyebrow">DATA-DRIVEN SCOUTING &amp; MATCH PREPARATION</div>
+          <h1>Decizii de lot, transferuri și tactică susținute de date</h1>
           <p>
-            Evaluează jucători de club și de echipă națională per 90 de minute, descoperă profiluri subevaluate pe orizontul Prezent / Viitor, găsește înlocuitori și generează formația, Primul 11 și rezervele în funcție de adversar.
+            KGXScout ajută <strong>cluburile de fotbal</strong>, <strong>patroni/investitori</strong>, <strong>antrenori</strong> și <strong>agenți de jucători</strong> să identifice jucători subevaluați, să găsească înlocuitori reali pe post și să pregătească formația, Primul 11 și rezervele în funcție de adversar.
           </p>
+          <div style="margin-bottom: 14px;">
+            <span class="meta-pill" id="metaInfo">Se încarcă players.json...</span>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" data-jump-view="scouting">Explorează Radarul de Scouting</button>
+            <button type="button" class="btn-secondary" data-jump-view="tactics">Deschide Asistentul Tactic</button>
+            <button type="button" class="btn-secondary" data-jump-view="methodology">Soluții pentru Cluburi &amp; Agenți</button>
+          </div>
         </div>
-        <div class="meta-pill" id="metaInfo">Se încarcă players.json...</div>
+
+        <div class="subdomain-box">
+          <div class="subdomain-box-title">Arhitectură Subdomenii KGXScout</div>
+          <div class="subdomain-item">
+            <div>
+              <strong>Hub Principal</strong><br />
+              <span class="subdomain-host">kgxscout.com</span>
+            </div>
+            <button type="button" class="btn-ghost" data-open-sub="all">Deschide</button>
+          </div>
+          <div class="subdomain-item">
+            <div>
+              <strong>Modul Tactic &amp; Adversari</strong><br />
+              <span class="subdomain-host">tactics.kgxscout.com</span>
+            </div>
+            <button type="button" class="btn-ghost" data-open-sub="tactics">Deschide</button>
+          </div>
+          <div class="subdomain-item">
+            <div>
+              <strong>Radar Scouting &amp; ROI</strong><br />
+              <span class="subdomain-host">radar.kgxscout.com</span>
+            </div>
+            <button type="button" class="btn-ghost" data-open-sub="scouting">Deschide</button>
+          </div>
+          <div class="subdomain-item">
+            <div>
+              <strong>Algoritm &amp; B2B</strong><br />
+              <span class="subdomain-host">metodologie.kgxscout.com</span>
+            </div>
+            <button type="button" class="btn-ghost" data-open-sub="methodology">Deschide</button>
+          </div>
+        </div>
       </div>
 
       <div class="kpi-grid">
@@ -456,7 +620,7 @@
           <div class="kpi-value" id="kpiPlayers">0</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Echipe (Club + Naționale)</div>
+          <div class="kpi-label">Echipe monitorizate</div>
           <div class="kpi-value" id="kpiTeams">0</div>
         </div>
         <div class="kpi-card">
@@ -478,8 +642,9 @@
       <div class="section-header">
         <div>
           <h2>Asistent Tactic — Formație, Primul 11 &amp; Rezerve vs. Adversar</h2>
-          <p>Alege categoria, selectează echipa ta și bifează adversarul pentru a genera formația, Primul 11 și rezervele.</p>
+          <p>Simulează adaptarea tactică pentru meciul următor: alege echipa proprie, selectează adversarul și generează lotul de meci.</p>
         </div>
+        <span class="badge b-pos">tactics.kgxscout.com</span>
       </div>
 
       <div class="controls">
@@ -497,13 +662,13 @@
         </label>
 
         <label class="field">
-          Bifează adversarul
+          Adversar vizat
           <select id="opponentTeamSelect"></select>
         </label>
 
         <label class="field">
           &nbsp;
-          <button type="button" class="btn-primary" id="buildSquadBtn">Generează Echipa</button>
+          <button type="button" class="btn-primary" id="buildSquadBtn">Generează Planul de Meci</button>
         </label>
       </div>
 
@@ -513,11 +678,11 @@
 
       <div class="grid-2">
         <div class="subcard">
-          <h3>Primul 11</h3>
+          <h3>Primul 11 Recomandat</h3>
           <div id="startingXIList"></div>
         </div>
         <div class="subcard">
-          <h3>Rezerve (7)</h3>
+          <h3>Rezerve (7) &amp; Soluții de Bancă</h3>
           <div id="benchList"></div>
         </div>
       </div>
@@ -526,9 +691,10 @@
     <section id="scoutingSection" class="panel" data-section="scouting">
       <div class="section-header">
         <div>
-          <h2>Radar Scouting — Orizont, Subevaluați, Înlocuitori &amp; Shortlist</h2>
-          <p>Filtrează după orizont (<em>Prezent</em>, <em>Prezent &amp; Viitor</em>, <em>Viitor</em>), marchează ținte subevaluate și păstrează notițe de scouting.</p>
+          <h2>Radar Scouting — Subevaluați, Înlocuitori &amp; Shortlist</h2>
+          <p>Filtrează jucătorii după post, orizont de dezvoltare și raport calitate/valoare; salvează profiluri în shortlist pentru discuții de transfer sau reprezentare.</p>
         </div>
+        <span class="badge b-val">radar.kgxscout.com</span>
       </div>
 
       <div class="controls">
@@ -593,12 +759,12 @@
 
         <div style="display: grid; gap: 16px; align-content: start;">
           <div class="subcard" id="replacementsBox">
-            <h3>Înlocuitori / Succesiune</h3>
-            <p class="muted">Apasă „Înlocuitori” pe un jucător din tabel pentru a vedea profiluri similare / alternative.</p>
+            <h3>Înlocuitori / Succesiune de Lot</h3>
+            <p class="muted">Apasă „Înlocuitori” pe un jucător din tabel pentru a identifica profiluri similare sau alternative de transfer/reprezentare.</p>
           </div>
 
           <div class="subcard" id="shortlistBox">
-            <h3>Shortlist &amp; Factorul Uman</h3>
+            <h3>Shortlist &amp; Observații Factorul Uman</h3>
             <div id="shortlistItems">
               <p class="muted">Niciun jucător salvat încă în shortlist.</p>
             </div>
@@ -610,29 +776,85 @@
     <section id="methodologySection" class="panel" data-section="methodology">
       <div class="section-header">
         <div>
-          <h2>Algoritm &amp; Metodologie Data-Driven</h2>
-          <p>Cum se calculează scorul, subevaluarea și selecția tactică — și de ce decizia finală aparține factorului uman.</p>
+          <h2>Valoare pentru Clienți &amp; Metodologie KGXScout</h2>
+          <p>Cum sprijină platforma deciziile de business, recrutare, antrenament și reprezentare în fotbalul modern.</p>
+        </div>
+        <span class="badge b-hor">metodologie.kgxscout.com</span>
+      </div>
+
+      <div class="grid-4" style="margin-bottom: 20px;">
+        <div class="subcard">
+          <span class="badge b-val">Cluburi &amp; Conducere</span>
+          <h3>Recrutare Eficientă</h3>
+          <p class="muted">
+            Reduce riscul transferurilor costisitoare prin filtrarea jucătorilor cu profil compatibil și potențial ridicat de creștere.
+          </p>
+        </div>
+        <div class="subcard">
+          <span class="badge b-warn">Patroni &amp; Investitori</span>
+          <h3>ROI &amp; Conservare Capital</h3>
+          <p class="muted">
+            Identifică activele pe orizontul <em>Prezent &amp; Viitor</em> sau <em>Viitor</em> cu potențial de apreciere și eficiență bugetară.
+          </p>
+        </div>
+        <div class="subcard">
+          <span class="badge b-pos">Antrenori &amp; Staff</span>
+          <h3>Pregătire de Meci</h3>
+          <p class="muted">
+            Generează rapid structuri tactice, Primul 11 și variante de pe bancă adaptate stilului și nivelului adversarului.
+          </p>
+        </div>
+        <div class="subcard">
+          <span class="badge b-hor">Agenți &amp; Vânzări</span>
+          <h3>Argumente Obiective</h3>
+          <p class="muted">
+            Sprijină prezentarea jucătorilor și identificarea de înlocuitori sau oportunități de piață pe baza indicatorilor.
+          </p>
         </div>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-2">
         <div class="subcard">
-          <h3>Scor KGX &amp; Coeficient de Ligă</h3>
-          <p class="muted">
-            Metricile per 90 de minute (contribuții ofensive, progresia mingii, dueluri) sunt ponderate cu ratingul, vârsta, fiabilitatea minutelor și coeficientul de nivel al competiției.
-          </p>
+          <h3>Principiile Metodologiei</h3>
+          <ul class="squad-list muted">
+            <li><strong>Scor KGX &amp; Context:</strong> Combinația dintre randament, post și nivelul competiției oferă o bază comparabilă între profiluri.</li>
+            <li><strong>Orizont &amp; Subevaluare:</strong> Separă nevoia imediată de lot de investițiile pe termen mediu și lung.</li>
+            <li><strong>Factorul Uman Rămâne Decisiv:</strong> Datele scurtează lista, iar analiza video, caracterul jucătorului și contextul vestiarului închid decizia.</li>
+          </ul>
         </div>
-        <div class="subcard">
-          <h3>Orizont &amp; Subevaluare</h3>
-          <p class="muted">
-            Clasifică jucătorii în <strong>Prezent</strong>, <strong>Prezent &amp; Viitor</strong> sau <strong>Viitor</strong> și evidențiază profilurile cu randament ridicat raportat la prețul estimat și vizibilitate.
-          </p>
-        </div>
-        <div class="subcard">
-          <h3>Selecție Tactică &amp; Factorul Uman</h3>
-          <p class="muted">
-            Adaptează formația și ponderea indicilor în funcție de adversar, iar shortlist-ul păstrează observațiile din vizionările live și profilul psihologic.
-          </p>
+
+        <div class="subcard" id="demoCard">
+          <h3>Solicită Prezentare / Raport Personalizat</h3>
+          <p class="muted">Lasă datele de contact pentru o discuție despre rapoarte de scouting, analiză de lot sau parteneriate.</p>
+          <form id="leadForm" style="display: grid; gap: 10px; margin-top: 10px;">
+            <div class="grid-2" style="gap: 10px;">
+              <label class="field">
+                Nume / Organizație
+                <input type="text" id="leadName" required placeholder="Ex: Club / Agenție / Nume" />
+              </label>
+              <label class="field">
+                Rol
+                <select id="leadRole">
+                  <option value="Club / Director Sportiv">Club / Director Sportiv</option>
+                  <option value="Patron / Investitor">Patron / Investitor</option>
+                  <option value="Antrenor / Staff Tehnic">Antrenor / Staff Tehnic</option>
+                  <option value="Agent / Intermediar">Agent / Intermediar</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              Email sau Telefon de contact
+              <input type="text" id="leadContact" required placeholder="contact@exemplu.com" />
+            </label>
+            <label class="field">
+              Obiectiv / Posturi / Piețe vizate
+              <textarea id="leadNotes" rows="2" placeholder="Ex: căutăm atacanți/mijlocași subevaluați sau analiză de lot..."></textarea>
+            </label>
+            <div>
+              <button type="submit" class="btn-primary">Trimite Solicitarea</button>
+            </div>
+          </form>
+          <div id="leadFeedback" class="success-banner hidden"></div>
         </div>
       </div>
     </section>
@@ -641,6 +863,7 @@
   <script>
     (function () {
       const SHORTLIST_KEY = "kgxscout_shortlist_v1";
+      const LEADS_KEY = "kgxscout_leads_v1";
       const SUBDOMAIN_URLS = {
         all: "https://kgxscout.com/",
         tactics: "https://tactics.kgxscout.com/",
@@ -1131,30 +1354,74 @@
         });
       }
 
+      function navigateToView(view) {
+        const targetUrl = SUBDOMAIN_URLS[view];
+        if (!targetUrl) {
+          applyActiveView(view);
+          return;
+        }
+
+        const targetHost = new URL(targetUrl).hostname.toLowerCase();
+        const currentHost = window.location.hostname.toLowerCase();
+
+        if (currentHost === targetHost) {
+          applyActiveView(view);
+          return;
+        }
+
+        window.location.href = targetUrl;
+      }
+
       function setupNavigation() {
         const initialView = detectInitialView();
         applyActiveView(initialView);
 
         document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => navigateToView(btn.dataset.view));
+        });
+
+        document.querySelectorAll("[data-open-sub]").forEach((btn) => {
+          btn.addEventListener("click", () => navigateToView(btn.dataset.openSub));
+        });
+
+        document.querySelectorAll("[data-jump-view]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            const view = btn.dataset.view;
-            const targetUrl = SUBDOMAIN_URLS[view];
-
-            if (!targetUrl) {
-              applyActiveView(view);
-              return;
-            }
-
-            const targetHost = new URL(targetUrl).hostname.toLowerCase();
-            const currentHost = window.location.hostname.toLowerCase();
-
-            if (currentHost === targetHost) {
-              applyActiveView(view);
-              return;
-            }
-
-            window.location.href = targetUrl;
+            const view = btn.dataset.jumpView;
+            applyActiveView(view);
+            const targetSec = document.querySelector(`main > section[data-section="${view}"]`);
+            if (targetSec) targetSec.scrollIntoView({ behavior: "smooth" });
           });
+        });
+
+        el("openDemoBtn").addEventListener("click", () => {
+          applyActiveView("methodology");
+          const card = el("demoCard");
+          if (card) card.scrollIntoView({ behavior: "smooth" });
+        });
+      }
+
+      function setupLeadForm() {
+        const form = el("leadForm");
+        if (!form) return;
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const entry = {
+            name: el("leadName").value.trim(),
+            role: el("leadRole").value,
+            contact: el("leadContact").value.trim(),
+            notes: el("leadNotes").value.trim(),
+            createdAt: new Date().toISOString(),
+          };
+          try {
+            const list = JSON.parse(localStorage.getItem(LEADS_KEY) || "[]");
+            list.push(entry);
+            localStorage.setItem(LEADS_KEY, JSON.stringify(list));
+          } catch {}
+
+          const fb = el("leadFeedback");
+          fb.textContent = `Solicitarea pentru ${entry.name} (${entry.role}) a fost înregistrată local. Poți trimite și un mesaj direct pentru a primi un raport detaliat.`;
+          fb.classList.remove("hidden");
+          form.reset();
         });
       }
 
@@ -1178,6 +1445,7 @@
 
       async function init() {
         setupNavigation();
+        setupLeadForm();
         updateKPIs();
         populateTeamSelectors();
         renderTable();
