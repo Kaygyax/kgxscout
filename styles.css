@@ -61,7 +61,8 @@ a {
   min-width: 0;
 }
 
-.brand-logo {
+.brand-logo,
+.brand-badge {
   width: 42px;
   height: 42px;
   border-radius: 10px;
@@ -84,14 +85,16 @@ a {
   color: var(--muted);
 }
 
-.nav-links {
+.nav-links,
+.nav {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.nav-btn {
+.nav-btn,
+.nav a:not(.btn-primary):not(.btn-cta-top) {
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 0.88rem;
@@ -101,7 +104,9 @@ a {
 }
 
 .nav-btn:hover,
-.nav-btn.active {
+.nav-btn.active,
+.nav a:not(.btn-primary):not(.btn-cta-top):hover,
+.nav a:not(.btn-primary):not(.btn-cta-top).active {
   color: var(--text);
   background: rgba(255, 255, 255, 0.05);
   border-color: var(--border);
@@ -123,7 +128,8 @@ a {
   padding: 24px 20px 60px;
 }
 
-.panel {
+.panel,
+.card {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -447,6 +453,90 @@ th {
 
 .hidden {
   display: none !important;
+}
+
+/* Tactics Assistant Controls */
+.mode-switch {
+  display: inline-flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.mode-btn {
+  padding: 9px 16px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: 0.15s ease;
+}
+
+.mode-btn:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.mode-btn.is-active {
+  background: var(--accent);
+  color: #04120d;
+  border-color: var(--accent);
+}
+
+.tactic-sides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.tactic-side-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+
+.tactic-side-card h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.tactic-side-card label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.tactic-side-card select {
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.88rem;
+}
+
+.tactic-side-card select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.club-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tactic-summary {
+  margin-top: 14px;
+  line-height: 1.6;
 }
 
 /* Responsive Breakpoints */
