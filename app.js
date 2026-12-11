@@ -320,11 +320,26 @@
     return notes;
   }
 
+  function resolveTeamByIdOrName(teams, idOrName) {
+    var key = String(idOrName || "").trim();
+    if (!key) return {};
+    if (teams[key]) return teams[key];
+    var lower = key.toLowerCase();
+    var allKeys = Object.keys(teams);
+    for (var i = 0; i < allKeys.length; i++) {
+      var t = teams[allKeys[i]];
+      if (t && String(t.name || "").trim().toLowerCase() === lower) {
+        return t;
+      }
+    }
+    return { teamId: key, name: key, levelFactor: 0.85, playStyle: "possession" };
+  }
+
   function buildSquad(players, teams, myTeamId, oppTeamId) {
-    var myTeamObj = teams[String(myTeamId)] || {};
-    var oppTeamObj = teams[String(oppTeamId)] || {};
-    var myName = myTeamObj.name || "Echipa mea";
-    var oppName = oppTeamObj.name || "Adversar";
+    var myTeamObj = resolveTeamByIdOrName(teams, myTeamId);
+    var oppTeamObj = resolveTeamByIdOrName(teams, oppTeamId);
+    var myName = myTeamObj.name || String(myTeamId || "Echipa mea");
+    var oppName = oppTeamObj.name || String(oppTeamId || "Adversar");
     var myFactor = num(myTeamObj.levelFactor, 0.85);
     var oppFactor = num(oppTeamObj.levelFactor, 0.85);
     var oppStyle = oppTeamObj.playStyle || "possession";
@@ -353,8 +368,11 @@
       rationale.push(gameplan[g]);
     }
 
+    var myNameLower = myName.toLowerCase();
     var squadPool = players.filter(function (p) {
-      return String(p.teamId) === String(myTeamId);
+      var pTeamId = String(p.teamId != null ? p.teamId : "");
+      var pClub = String(p.club || p.team || "").trim().toLowerCase();
+      return (myTeamObj.teamId != null && pTeamId === String(myTeamObj.teamId)) || pClub === myNameLower;
     });
     var pool = squadPool.length >= 11 ? squadPool : players;
 
@@ -434,302 +452,8 @@
     };
   }
 
-  function injectTacticsEnhancements() {
-    var mySel = el("myTeamSelect");
-    var oppSel = el("opponentTeamSelect");
-    if (!mySel || !oppSel) return;
-
-    // 1. Creeaza cele 2 butoane: "Echipe de club" si "Echipe nationale"
-    var oldScope = el("tacticScope");
-    if (!el("kgxScopeButtonsWrap")) {
-      var btnWrap = document.createElement("div");
-      btnWrap.id = "kgxScopeButtonsWrap";
-      btnWrap.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;";
-
-      var clubBtn = document.createElement("button");
-      clubBtn.type = "button";
-      clubBtn.id = "btnScopeClub";
-      clubBtn.textContent = "Echipe de club";
-      clubBtn.style.cssText =
-        "padding:8px 14px;border-radius:8px;border:1px solid #10b981;background:#10b981;color:#04120d;font-weight:700;cursor:pointer;";
-
-      var natBtn = document.createElement("button");
-      natBtn.type = "button";
-      natBtn.id = "btnScopeNational";
-      natBtn.textContent = "Echipe nationale";
-      natBtn.style.cssText =
-        "padding:8px 14px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:transparent;color:inherit;font-weight:600;cursor:pointer;";
-
-      btnWrap.appendChild(clubBtn);
-      btnWrap.appendChild(natBtn);
-
-      if (oldScope && oldScope.parentNode) {
-        oldScope.style.display = "none";
-        oldScope.parentNode.insertBefore(btnWrap, oldScope);
-      } else if (mySel.parentNode) {
-        mySel.parentNode.insertBefore(btnWrap, mySel);
-      }
-
-      clubBtn.addEventListener("click", function () {
-        setTacticScopeMode("club");
-      });
-      natBtn.addEventListener("click", function () {
-        setTacticScopeMode("national");
-      });
-    }
-
-    // 2. Creeaza butoanele/selectoarele de Tara si Liga pentru "Echipa mea" si "Adversar"
-    function ensureSideGeoControls(sidePrefix, teamSelectNode) {
-      var wrapId = sidePrefix + "GeoControls";
-      if (el(wrapId) || !teamSelectNode || !teamSelectNode.parentNode) return;
-
-      var box = document.createElement("div");
-      box.id = wrapId;
-      box.style.cssText = "display:flex;flex-direction:column;gap:6px;margin-bottom:8px;";
-
-      var countryBtn = document.createElement("button");
-      countryBtn.type = "button";
-      countryBtn.id = sidePrefix + "CountryBtn";
-      countryBtn.textContent = "Tara: Toate tarile";
-      countryBtn.style.cssText =
-        "text-align:left;padding:7px 10px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:rgba(15,23,42,0.55);color:inherit;font-weight:600;cursor:pointer;";
-
-      var countrySelect = document.createElement("select");
-      countrySelect.id = sidePrefix + "CountrySelect";
-      countrySelect.style.cssText = "display:none;margin-top:2px;";
-
-      var leagueLabel = document.createElement("label");
-      leagueLabel.id = sidePrefix + "LeagueLabel";
-      leagueLabel.setAttribute("for", sidePrefix + "LeagueSelect");
-      leagueLabel.textContent = "Ligi din tara selectata";
-      leagueLabel.style.cssText = "font-size:0.8rem;opacity:0.85;display:none;";
-
-      var leagueSelect = document.createElement("select");
-      leagueSelect.id = sidePrefix + "LeagueSelect";
-      leagueSelect.style.cssText = "display:none;";
-
-      box.appendChild(countryBtn);
-      box.appendChild(countrySelect);
-      box.appendChild(leagueLabel);
-      box.appendChild(leagueSelect);
-
-      teamSelectNode.parentNode.insertBefore(box, teamSelectNode);
-
-      countryBtn.addEventListener("click", function () {
-        var isHidden = countrySelect.style.display === "none";
-        countrySelect.style.display = isHidden ? "block" : "none";
-        if (countrySelect.value) {
-          leagueLabel.style.display = "block";
-          leagueSelect.style.display = "block";
-        }
-      });
-
-      countrySelect.addEventListener("change", function () {
-        var chosenCountry = countrySelect.value;
-        countryBtn.textContent = chosenCountry ? "Tara: " + chosenCountry : "Tara: Toate tarile";
-        populateLeaguesForSide(sidePrefix);
-        populateTeamsForSide(sidePrefix);
-        renderMatchSquad();
-      });
-
-      leagueSelect.addEventListener("change", function () {
-        populateTeamsForSide(sidePrefix);
-        renderMatchSquad();
-      });
-    }
-
-    ensureSideGeoControls("my", mySel);
-    ensureSideGeoControls("opp", oppSel);
-  }
-
-  function updateScopeButtonStyles() {
-    var clubBtn = el("btnScopeClub");
-    var natBtn = el("btnScopeNational");
-    if (!clubBtn || !natBtn) return;
-
-    if (currentTacticScope === "club") {
-      clubBtn.style.background = "#10b981";
-      clubBtn.style.color = "#04120d";
-      clubBtn.style.borderColor = "#10b981";
-      natBtn.style.background = "transparent";
-      natBtn.style.color = "inherit";
-      natBtn.style.borderColor = "rgba(148,163,184,0.3)";
-    } else {
-      natBtn.style.background = "#10b981";
-      natBtn.style.color = "#04120d";
-      natBtn.style.borderColor = "#10b981";
-      clubBtn.style.background = "transparent";
-      clubBtn.style.color = "inherit";
-      clubBtn.style.borderColor = "rgba(148,163,184,0.3)";
-    }
-  }
-
-  function setTacticScopeMode(mode) {
-    currentTacticScope = mode === "national" ? "national" : "club";
-    if (el("tacticScope")) {
-      el("tacticScope").value = currentTacticScope;
-    }
-    updateScopeButtonStyles();
-
-    var myGeo = el("myGeoControls");
-    var oppGeo = el("oppGeoControls");
-    if (myGeo) myGeo.style.display = currentTacticScope === "club" ? "flex" : "none";
-    if (oppGeo) oppGeo.style.display = currentTacticScope === "club" ? "flex" : "none";
-
-    populateTeamSelectors();
-  }
-
-  function getTeamsByScope(scope) {
-    return Object.keys(dataset.teams || {})
-      .map(function (k) {
-        return dataset.teams[k];
-      })
-      .filter(function (t) {
-        return (t.entityType || "club") === scope;
-      });
-  }
-
-  function populateCountriesForSide(sidePrefix) {
-    var countrySelect = el(sidePrefix + "CountrySelect");
-    var countryBtn = el(sidePrefix + "CountryBtn");
-    if (!countrySelect) return;
-
-    var prevVal = countrySelect.value;
-    var clubTeams = getTeamsByScope("club");
-    var countriesMap = {};
-    for (var i = 0; i < clubTeams.length; i++) {
-      var c = inferCountryForTeam(clubTeams[i]);
-      countriesMap[c] = true;
-    }
-
-    var countries = Object.keys(countriesMap).sort();
-    countrySelect.innerHTML =
-      '<option value="">Toate tarile</option>' +
-      countries
-        .map(function (c) {
-          return '<option value="' + c + '">' + c + "</option>";
-        })
-        .join("");
-
-    if (prevVal && countriesMap[prevVal]) {
-      countrySelect.value = prevVal;
-    }
-    if (countryBtn) {
-      countryBtn.textContent = countrySelect.value ? "Tara: " + countrySelect.value : "Tara: Toate tarile";
-    }
-  }
-
-  function populateLeaguesForSide(sidePrefix) {
-    var countrySelect = el(sidePrefix + "CountrySelect");
-    var leagueSelect = el(sidePrefix + "LeagueSelect");
-    var leagueLabel = el(sidePrefix + "LeagueLabel");
-    if (!countrySelect || !leagueSelect) return;
-
-    var chosenCountry = countrySelect.value;
-    if (!chosenCountry) {
-      leagueSelect.innerHTML = '<option value="ALL">Toate ligile</option>';
-      leagueSelect.style.display = "none";
-      if (leagueLabel) leagueLabel.style.display = "none";
-      return;
-    }
-
-    var clubTeams = getTeamsByScope("club").filter(function (t) {
-      return inferCountryForTeam(t) === chosenCountry;
-    });
-
-    var leaguesMap = {};
-    for (var i = 0; i < clubTeams.length; i++) {
-      var lg = String(clubTeams[i].league || "Liga principala").trim();
-      if (lg) leaguesMap[lg] = true;
-    }
-
-    var leagues = Object.keys(leaguesMap).sort();
-    leagueSelect.innerHTML =
-      '<option value="ALL">Toate ligile din ' +
-      chosenCountry +
-      " (" +
-      leagues.length +
-      ")</option>" +
-      leagues
-        .map(function (lg) {
-          return '<option value="' + lg + '">' + lg + "</option>";
-        })
-        .join("");
-
-    leagueSelect.style.display = "block";
-    if (leagueLabel) leagueLabel.style.display = "block";
-  }
-
-  function populateTeamsForSide(sidePrefix) {
-    var teamSelect = el(sidePrefix === "my" ? "myTeamSelect" : "opponentTeamSelect");
-    if (!teamSelect) return;
-
-    var list = getTeamsByScope(currentTacticScope);
-
-    if (currentTacticScope === "club") {
-      var countrySelect = el(sidePrefix + "CountrySelect");
-      var leagueSelect = el(sidePrefix + "LeagueSelect");
-      var chosenCountry = countrySelect ? countrySelect.value : "";
-      var chosenLeague = leagueSelect ? leagueSelect.value : "ALL";
-
-      if (chosenCountry) {
-        list = list.filter(function (t) {
-          return inferCountryForTeam(t) === chosenCountry;
-        });
-      }
-      if (chosenCountry && chosenLeague && chosenLeague !== "ALL") {
-        list = list.filter(function (t) {
-          return String(t.league || "Liga principala").trim() === chosenLeague;
-        });
-      }
-    }
-
-    if (!list.length) {
-      teamSelect.innerHTML = '<option value="">Nicio echipa disponibila</option>';
-      return;
-    }
-
-    teamSelect.innerHTML = list
-      .map(function (t) {
-        return '<option value="' + t.teamId + '">' + t.name + (t.league ? " • " + t.league : "") + "</option>";
-      })
-      .join("");
-  }
-
-  function populateTeamSelectors() {
-    if (!el("myTeamSelect") || !el("opponentTeamSelect")) return;
-    injectTacticsEnhancements();
-
-    if (el("tacticScope") && el("tacticScope").style.display !== "none") {
-      currentTacticScope = el("tacticScope").value || currentTacticScope;
-    }
-    updateScopeButtonStyles();
-
-    if (currentTacticScope === "club") {
-      populateCountriesForSide("my");
-      populateLeaguesForSide("my");
-      populateCountriesForSide("opp");
-      populateLeaguesForSide("opp");
-    }
-
-    populateTeamsForSide("my");
-    populateTeamsForSide("opp");
-
-    var mySel = el("myTeamSelect");
-    var oppSel = el("opponentTeamSelect");
-    if (oppSel && oppSel.options.length > 1 && oppSel.value === mySel.value) {
-      oppSel.selectedIndex = 1;
-    }
-
-    renderMatchSquad();
-  }
-
-  function renderMatchSquad() {
-    if (!el("myTeamSelect") || !el("opponentTeamSelect")) return;
-    var myId = el("myTeamSelect").value;
-    var oppId = el("opponentTeamSelect").value;
-
-    if (!myId) {
+  function renderPlanToDom(myIdOrName, oppIdOrName) {
+    if (!myIdOrName) {
       if (el("tacticSummary")) {
         el("tacticSummary").innerHTML = '<p class="muted">Nu exista echipe disponibile in categoria selectata.</p>';
       }
@@ -738,12 +462,12 @@
       return;
     }
 
-    var plan = buildSquad(dataset.players || [], dataset.teams || {}, myId, oppId);
+    var plan = buildSquad(dataset.players || [], dataset.teams || {}, myIdOrName, oppIdOrName);
     if (el("tacticSummary")) {
       el("tacticSummary").innerHTML =
         '<div><span class="badge b-val">Formatie recomandata: ' +
         plan.formation +
-        '</span><span class="badge b-pos">' +
+        '</span> <span class="badge b-pos">' +
         plan.myName +
         " vs " +
         plan.oppName +
@@ -779,7 +503,7 @@
             })
             .join("") +
           "</ol>"
-        : '<p class="muted">Nu exista suficienti jucatori pentru Primul 11.</p>';
+        : '<p class="muted">Nu exista suficienti jucatori in dataset pentru aceasta selectie.</p>';
     }
 
     if (el("benchList")) {
@@ -805,6 +529,350 @@
           "</ul>"
         : '<p class="muted">Nicio rezerva disponibila.</p>';
     }
+  }
+
+  // Controller dedicat pentru tactics.html (modeClubBtn, modeNationalBtn, homeCountrySelect, homeLeagueSelect, homeTeamSelect, awayCountrySelect, awayLeagueSelect, awayTeamSelect, generateTacticBtn)
+  var refreshCustomTacticsPage = null;
+
+  function setupCustomTacticsPageSelectors() {
+    var modeClub = el("modeClubBtn");
+    var modeNat = el("modeNationalBtn");
+    if (!modeClub || !modeNat) return;
+
+    var homeClubBox = el("homeClubControls");
+    var awayClubBox = el("awayClubControls");
+    var homeCountry = el("homeCountrySelect");
+    var homeLeague = el("homeLeagueSelect");
+    var homeTeam = el("homeTeamSelect");
+    var awayCountry = el("awayCountrySelect");
+    var awayLeague = el("awayLeagueSelect");
+    var awayTeam = el("awayTeamSelect");
+    var genBtn = el("generateTacticBtn");
+
+    var activeMode = "club";
+
+    var FALLBACK_CLUB_DATA = {
+      "Romania": {
+        "SuperLiga": ["FCSB", "Universitatea Craiova", "CFR Cluj", "Rapid Bucuresti", "Farul Constanta"],
+        "Liga 2": ["Steaua Bucuresti", "FC Arges", "CSM Resita"]
+      },
+      "Anglia": {
+        "Premier League": ["Arsenal", "Liverpool", "Manchester City", "Chelsea", "Aston Villa", "Newcastle United"],
+        "Championship": ["Leeds United", "Burnley", "Sheffield United"]
+      },
+      "Spania": {
+        "La Liga": ["Real Madrid", "FC Barcelona", "Atletico Madrid", "Real Sociedad", "Athletic Bilbao"],
+        "Segunda Division": ["Granada", "Elche", "Real Valladolid"]
+      },
+      "Italia": {
+        "Serie A": ["Inter Milan", "AC Milan", "Napoli", "Juventus", "Atalanta"],
+        "Serie B": ["Palermo", "Sampdoria", "Cremonese"]
+      },
+      "Germania": {
+        "Bundesliga": ["Bayern Munich", "Bayer Leverkusen", "Borussia Dortmund", "RB Leipzig", "VfB Stuttgart"],
+        "2. Bundesliga": ["Hamburger SV", "FC Koln", "Fortuna Dusseldorf"]
+      },
+      "Franta": {
+        "Ligue 1": ["Paris Saint-Germain", "AS Monaco", "Olympique Marseille", "Lille", "Lyon"],
+        "Ligue 2": ["FC Metz", "Caen", "Guingamp"]
+      },
+      "Portugalia": {
+        "Liga Portugal": ["Sporting CP", "FC Porto", "SL Benfica", "SC Braga"]
+      },
+      "Tarile de Jos": {
+        "Eredivisie": ["PSV Eindhoven", "Ajax", "Feyenoord", "AZ Alkmaar"]
+      }
+    };
+
+    var FALLBACK_NATIONALS = [
+      "Romania",
+      "Spania",
+      "Franta",
+      "Germania",
+      "Anglia",
+      "Italia",
+      "Portugalia",
+      "Tarile de Jos",
+      "Argentina",
+      "Brazilia"
+    ];
+
+    function getClubTree() {
+      var tree = {};
+      Object.keys(FALLBACK_CLUB_DATA).forEach(function (c) {
+        tree[c] = {};
+        Object.keys(FALLBACK_CLUB_DATA[c]).forEach(function (l) {
+          tree[c][l] = FALLBACK_CLUB_DATA[c][l].slice();
+        });
+      });
+
+      var teamsObj = dataset && dataset.teams ? dataset.teams : {};
+      Object.keys(teamsObj).forEach(function (k) {
+        var t = teamsObj[k];
+        if (!t || (t.entityType || "club") !== "club" || !t.name) return;
+        var country = t.country || inferCountryForTeam(t);
+        var league = String(t.league || "Liga principala").trim();
+        if (!tree[country]) tree[country] = {};
+        if (!tree[country][league]) tree[country][league] = [];
+        if (tree[country][league].indexOf(t.name) === -1) {
+          tree[country][league].push(t.name);
+        }
+      });
+      return tree;
+    }
+
+    function getNationalList() {
+      var set = {};
+      FALLBACK_NATIONALS.forEach(function (n) {
+        set[n] = true;
+      });
+      var teamsObj = dataset && dataset.teams ? dataset.teams : {};
+      Object.keys(teamsObj).forEach(function (k) {
+        var t = teamsObj[k];
+        if (t && t.entityType === "national" && t.name) {
+          set[t.name] = true;
+        }
+      });
+      return Object.keys(set).sort(function (a, b) {
+        return a.localeCompare(b, "ro");
+      });
+    }
+
+    function fillCountries(sel, preferred) {
+      if (!sel) return;
+      var prev = sel.value;
+      var tree = getClubTree();
+      var countries = Object.keys(tree).sort(function (a, b) {
+        return a.localeCompare(b, "ro");
+      });
+      sel.innerHTML =
+        '<option value="">Alege tara</option>' +
+        countries
+          .map(function (c) {
+            return '<option value="' + c + '">' + c + "</option>";
+          })
+          .join("");
+      if (prev && tree[prev]) {
+        sel.value = prev;
+      } else if (preferred && tree[preferred]) {
+        sel.value = preferred;
+      }
+    }
+
+    function fillLeaguesAndTeams(countrySel, leagueSel, teamSel, preferredTeam) {
+      if (!countrySel || !leagueSel || !teamSel) return;
+      var tree = getClubTree();
+      var c = countrySel.value;
+
+      if (!c || !tree[c]) {
+        leagueSel.disabled = true;
+        leagueSel.innerHTML = '<option value="ALL">Toate ligile</option>';
+        teamSel.disabled = true;
+        teamSel.innerHTML = '<option value="">Alege mai intai tara</option>';
+        return;
+      }
+
+      var prevLeague = leagueSel.value;
+      var leagues = Object.keys(tree[c]).sort(function (a, b) {
+        return a.localeCompare(b, "ro");
+      });
+      leagueSel.disabled = false;
+      leagueSel.innerHTML =
+        '<option value="ALL">Toate ligile din ' +
+        c +
+        " (" +
+        leagues.length +
+        ")</option>" +
+        leagues
+          .map(function (lg) {
+            return '<option value="' + lg + '">' + lg + "</option>";
+          })
+          .join("");
+
+      if (prevLeague && (prevLeague === "ALL" || tree[c][prevLeague])) {
+        leagueSel.value = prevLeague;
+      } else {
+        leagueSel.value = "ALL";
+      }
+
+      fillTeamsFromLeague(c, leagueSel, teamSel, preferredTeam);
+    }
+
+    function fillTeamsFromLeague(country, leagueSel, teamSel, preferredTeam) {
+      if (!leagueSel || !teamSel) return;
+      var prevTeam = teamSel.value;
+      var tree = getClubTree();
+      var leaguesObj = tree[country] || {};
+      var chosenLeague = leagueSel.value;
+      var list = [];
+
+      if (!chosenLeague || chosenLeague === "ALL") {
+        Object.keys(leaguesObj).forEach(function (lg) {
+          leaguesObj[lg].forEach(function (tm) {
+            if (list.indexOf(tm) === -1) list.push(tm);
+          });
+        });
+      } else {
+        list = (leaguesObj[chosenLeague] || []).slice();
+      }
+
+      list.sort(function (a, b) {
+        return a.localeCompare(b, "ro");
+      });
+      teamSel.disabled = list.length === 0;
+      teamSel.innerHTML = list.length
+        ? list
+            .map(function (tm) {
+              return '<option value="' + tm + '">' + tm + "</option>";
+            })
+            .join("")
+        : '<option value="">Nicio echipa disponibila</option>';
+
+      if (prevTeam && list.indexOf(prevTeam) !== -1) {
+        teamSel.value = prevTeam;
+      } else if (preferredTeam && list.indexOf(preferredTeam) !== -1) {
+        teamSel.value = preferredTeam;
+      }
+    }
+
+    function renderCustomTacticPlan() {
+      var hTeam = homeTeam ? homeTeam.value : "";
+      var aTeam = awayTeam ? awayTeam.value : "";
+      renderPlanToDom(hTeam, aTeam);
+    }
+
+    function applyMode(mode) {
+      activeMode = mode === "national" ? "national" : "club";
+      modeClub.classList.toggle("is-active", activeMode === "club");
+      modeNat.classList.toggle("is-active", activeMode === "national");
+
+      var isClub = activeMode === "club";
+      if (homeClubBox) homeClubBox.style.display = isClub ? "" : "none";
+      if (awayClubBox) awayClubBox.style.display = isClub ? "" : "none";
+
+      if (isClub) {
+        fillCountries(homeCountry, "Romania");
+        fillLeaguesAndTeams(homeCountry, homeLeague, homeTeam, "Universitatea Craiova");
+        fillCountries(awayCountry, "Anglia");
+        fillLeaguesAndTeams(awayCountry, awayLeague, awayTeam, "Arsenal");
+      } else {
+        var nats = getNationalList();
+        var prevHome = homeTeam ? homeTeam.value : "";
+        var prevAway = awayTeam ? awayTeam.value : "";
+        var opts = nats
+          .map(function (n) {
+            return '<option value="' + n + '">' + n + "</option>";
+          })
+          .join("");
+        if (homeTeam) {
+          homeTeam.disabled = false;
+          homeTeam.innerHTML = opts;
+          if (prevHome && nats.indexOf(prevHome) !== -1) homeTeam.value = prevHome;
+          else if (nats.indexOf("Romania") !== -1) homeTeam.value = "Romania";
+        }
+        if (awayTeam) {
+          awayTeam.disabled = false;
+          awayTeam.innerHTML = opts;
+          if (prevAway && nats.indexOf(prevAway) !== -1) awayTeam.value = prevAway;
+          else if (nats.indexOf("Spania") !== -1) awayTeam.value = "Spania";
+        }
+      }
+      renderCustomTacticPlan();
+    }
+
+    modeClub.addEventListener("click", function () {
+      applyMode("club");
+    });
+    modeNat.addEventListener("click", function () {
+      applyMode("national");
+    });
+
+    if (homeCountry) {
+      homeCountry.addEventListener("change", function () {
+        homeLeague.value = "ALL";
+        fillLeaguesAndTeams(homeCountry, homeLeague, homeTeam);
+        renderCustomTacticPlan();
+      });
+    }
+    if (homeLeague) {
+      homeLeague.addEventListener("change", function () {
+        fillTeamsFromLeague(homeCountry.value, homeLeague, homeTeam);
+        renderCustomTacticPlan();
+      });
+    }
+    if (homeTeam) homeTeam.addEventListener("change", renderCustomTacticPlan);
+
+    if (awayCountry) {
+      awayCountry.addEventListener("change", function () {
+        awayLeague.value = "ALL";
+        fillLeaguesAndTeams(awayCountry, awayLeague, awayTeam);
+        renderCustomTacticPlan();
+      });
+    }
+    if (awayLeague) {
+      awayLeague.addEventListener("change", function () {
+        fillTeamsFromLeague(awayCountry.value, awayLeague, awayTeam);
+        renderCustomTacticPlan();
+      });
+    }
+    if (awayTeam) awayTeam.addEventListener("change", renderCustomTacticPlan);
+
+    if (genBtn) {
+      genBtn.addEventListener("click", function () {
+        renderCustomTacticPlan();
+      });
+    }
+
+    refreshCustomTacticsPage = function () {
+      applyMode(activeMode);
+    };
+
+    applyMode("club");
+  }
+
+  function populateTeamSelectors() {
+    if (typeof refreshCustomTacticsPage === "function") {
+      refreshCustomTacticsPage();
+    }
+    if (!el("tacticScope") || !el("myTeamSelect") || !el("opponentTeamSelect")) return;
+    var scope = el("tacticScope").value;
+    var list = Object.keys(dataset.teams || {})
+      .map(function (k) {
+        return dataset.teams[k];
+      })
+      .filter(function (t) {
+        return (t.entityType || "club") === scope;
+      });
+
+    var mySel = el("myTeamSelect");
+    var oppSel = el("opponentTeamSelect");
+
+    if (!list.length) {
+      mySel.innerHTML = '<option value="">Nicio echipa</option>';
+      oppSel.innerHTML = '<option value="">Nicio echipa</option>';
+      renderMatchSquad();
+      return;
+    }
+
+    mySel.innerHTML = list
+      .map(function (t) {
+        return '<option value="' + t.teamId + '">' + t.name + (t.league ? " • " + t.league : "") + "</option>";
+      })
+      .join("");
+
+    oppSel.innerHTML = list
+      .map(function (t) {
+        return '<option value="' + t.teamId + '">' + t.name + (t.league ? " • " + t.league : "") + "</option>";
+      })
+      .join("");
+
+    if (list.length > 1) oppSel.value = String(list[1].teamId);
+    renderMatchSquad();
+  }
+
+  function renderMatchSquad() {
+    if (!el("myTeamSelect") || !el("opponentTeamSelect")) return;
+    renderPlanToDom(el("myTeamSelect").value, el("opponentTeamSelect").value);
   }
 
   function filterPlayers(players, filters) {
@@ -1219,6 +1287,7 @@
 
   function init() {
     setupShowcaseImageFallback();
+    setupCustomTacticsPageSelectors();
     bindEvents();
     updateKPIs();
     populateTeamSelectors();
