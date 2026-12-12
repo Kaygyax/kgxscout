@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T22:54:18Z",
+  "updatedAt": "2026-12-12T21:35:53Z",
   "source": "football-data.org",
   "teams": {
     "65": {
@@ -1317,21 +1317,21 @@
           "horizon": "Prezent"
         },
         {
-          "id": 113765,
-          "name": "Michael Olise",
-          "club": "Bayern München (Bundesliga)",
-          "age": 24,
-          "kgxScore": 82.5,
-          "price": 11.8,
-          "horizon": "Prezent"
-        },
-        {
           "id": 167720,
           "name": "Noni Madueke",
           "club": "Arsenal (Premier League)",
           "age": 24,
           "kgxScore": 81.6,
           "price": 12.4,
+          "horizon": "Prezent"
+        },
+        {
+          "id": 1556,
+          "name": "Vinicius Junior",
+          "club": "Real Madrid (La Liga)",
+          "age": 26,
+          "kgxScore": 79.0,
+          "price": 8.2,
           "horizon": "Prezent"
         }
       ]
@@ -1446,13 +1446,13 @@
           "horizon": "Prezent & Viitor"
         },
         {
-          "id": 113765,
-          "name": "Michael Olise",
-          "club": "Bayern München (Bundesliga)",
-          "age": 24,
-          "kgxScore": 82.5,
-          "price": 11.8,
-          "horizon": "Prezent"
+          "id": 177522,
+          "name": "Desire Doue",
+          "club": "Paris Saint Germain (Ligue 1)",
+          "age": 21,
+          "kgxScore": 79.4,
+          "price": 12.3,
+          "horizon": "Viitor"
         }
       ]
     },
@@ -2886,12 +2886,12 @@
           "horizon": "Prezent"
         },
         {
-          "id": 82515,
-          "name": "Karim Adeyemi",
-          "club": "FC Barcelona (La Liga)",
-          "age": 24,
-          "kgxScore": 78.3,
-          "price": 10.9,
+          "id": 113765,
+          "name": "Michael Olise",
+          "club": "Bayern München (Bundesliga)",
+          "age": 25,
+          "kgxScore": 79.3,
+          "price": 8.0,
           "horizon": "Prezent"
         }
       ]
@@ -3048,15 +3048,6 @@
       },
       "similarPlayers": [
         {
-          "id": 113765,
-          "name": "Michael Olise",
-          "club": "Bayern München (Bundesliga)",
-          "age": 24,
-          "kgxScore": 82.5,
-          "price": 11.8,
-          "horizon": "Prezent"
-        },
-        {
           "id": 7459,
           "name": "Cody Gakpo",
           "club": "Liverpool (Premier League)",
@@ -3072,6 +3063,15 @@
           "age": 24,
           "kgxScore": 81.6,
           "price": 12.4,
+          "horizon": "Prezent"
+        },
+        {
+          "id": 99813,
+          "name": "Bukayo Saka",
+          "club": "Arsenal (Premier League)",
+          "age": 25,
+          "kgxScore": 82.3,
+          "price": 9.3,
           "horizon": "Prezent"
         }
       ]
@@ -3186,13 +3186,13 @@
           "horizon": "Prezent"
         },
         {
-          "id": 113765,
-          "name": "Michael Olise",
-          "club": "Bayern München (Bundesliga)",
-          "age": 24,
-          "kgxScore": 82.5,
-          "price": 11.8,
-          "horizon": "Prezent"
+          "id": 177522,
+          "name": "Desire Doue",
+          "club": "Paris Saint Germain (Ligue 1)",
+          "age": 21,
+          "kgxScore": 79.4,
+          "price": 12.3,
+          "horizon": "Viitor"
         }
       ]
     },
@@ -4557,21 +4557,21 @@
           "horizon": "Prezent"
         },
         {
-          "id": 113765,
-          "name": "Michael Olise",
-          "club": "Bayern München (Bundesliga)",
-          "age": 24,
-          "kgxScore": 82.5,
-          "price": 11.8,
-          "horizon": "Prezent"
-        },
-        {
           "id": 167720,
           "name": "Noni Madueke",
           "club": "Arsenal (Premier League)",
           "age": 24,
           "kgxScore": 81.6,
           "price": 12.4,
+          "horizon": "Prezent"
+        },
+        {
+          "id": 113765,
+          "name": "Michael Olise",
+          "club": "Bayern München (Bundesliga)",
+          "age": 25,
+          "kgxScore": 79.3,
+          "price": 8.0,
           "horizon": "Prezent"
         }
       ]
@@ -4668,15 +4668,6 @@
       },
       "similarPlayers": [
         {
-          "id": 113765,
-          "name": "Michael Olise",
-          "club": "Bayern München (Bundesliga)",
-          "age": 24,
-          "kgxScore": 82.5,
-          "price": 11.8,
-          "horizon": "Prezent"
-        },
-        {
           "id": 99813,
           "name": "Bukayo Saka",
           "club": "Arsenal (Premier League)",
@@ -4692,6 +4683,15 @@
           "age": 22,
           "kgxScore": 81.6,
           "price": 12.4,
+          "horizon": "Prezent & Viitor"
+        },
+        {
+          "id": 273423,
+          "name": "Víctor Muñoz",
+          "club": "Liverpool (Premier League)",
+          "age": 23,
+          "kgxScore": 80.6,
+          "price": 12.1,
           "horizon": "Prezent & Viitor"
         }
       ]
@@ -6048,6 +6048,15 @@
       },
       "similarPlayers": [
         {
+          "id": 113765,
+          "name": "Michael Olise",
+          "club": "Bayern München (Bundesliga)",
+          "age": 25,
+          "kgxScore": 79.3,
+          "price": 8.0,
+          "horizon": "Prezent"
+        },
+        {
           "id": 1556,
           "name": "Vinicius Junior",
           "club": "Real Madrid (La Liga)",
@@ -6063,15 +6072,6 @@
           "age": 24,
           "kgxScore": 78.3,
           "price": 10.9,
-          "horizon": "Prezent"
-        },
-        {
-          "id": 6486,
-          "name": "Alexander Isak",
-          "club": "Liverpool (Premier League)",
-          "age": 27,
-          "kgxScore": 78.4,
-          "price": 8.4,
           "horizon": "Prezent"
         }
       ]
@@ -6186,12 +6186,12 @@
           "horizon": "Prezent"
         },
         {
-          "id": 1556,
-          "name": "Vinicius Junior",
-          "club": "Real Madrid (La Liga)",
-          "age": 26,
-          "kgxScore": 79.0,
-          "price": 8.2,
+          "id": 113765,
+          "name": "Michael Olise",
+          "club": "Bayern München (Bundesliga)",
+          "age": 25,
+          "kgxScore": 79.3,
+          "price": 8.0,
           "horizon": "Prezent"
         }
       ]
@@ -7677,21 +7677,21 @@
           "horizon": "Prezent"
         },
         {
+          "id": 113765,
+          "name": "Michael Olise",
+          "club": "Bayern München (Bundesliga)",
+          "age": 25,
+          "kgxScore": 79.3,
+          "price": 8.0,
+          "horizon": "Prezent"
+        },
+        {
           "id": 6486,
           "name": "Alexander Isak",
           "club": "Liverpool (Premier League)",
           "age": 27,
           "kgxScore": 78.4,
           "price": 8.4,
-          "horizon": "Prezent"
-        },
-        {
-          "id": 82515,
-          "name": "Karim Adeyemi",
-          "club": "FC Barcelona (La Liga)",
-          "age": 24,
-          "kgxScore": 78.3,
-          "price": 10.9,
           "horizon": "Prezent"
         }
       ]
@@ -10826,7 +10826,7 @@
       "club": "Bayern München (Bundesliga)",
       "playStyle": "high_press",
       "pos": "ST",
-      "age": 24,
+      "age": 25,
       "leagueFactor": 0.93,
       "mins": 2201,
       "xg": 0.56,
@@ -10835,9 +10835,9 @@
       "progCarry": 4.91,
       "def": 2.05,
       "duels": 71.8,
-      "kgxScore": 82.5,
-      "price": 11.8,
-      "valueIndex": 9.9,
+      "kgxScore": 79.3,
+      "price": 8.0,
+      "valueIndex": 11.7,
       "isUndervalued": false,
       "horizon": "Prezent",
       "sampleReliability": "Consolidat",
@@ -10848,30 +10848,30 @@
       },
       "similarPlayers": [
         {
-          "id": 167720,
-          "name": "Noni Madueke",
-          "club": "Arsenal (Premier League)",
-          "age": 24,
-          "kgxScore": 81.6,
-          "price": 12.4,
-          "horizon": "Prezent"
-        },
-        {
-          "id": 99813,
-          "name": "Bukayo Saka",
-          "club": "Arsenal (Premier League)",
+          "id": 7848,
+          "name": "Anthony Gordon",
+          "club": "FC Barcelona (La Liga)",
           "age": 25,
-          "kgxScore": 82.3,
-          "price": 9.3,
+          "kgxScore": 79.0,
+          "price": 8.2,
           "horizon": "Prezent"
         },
         {
-          "id": 94091,
-          "name": "Iliman Ndiaye",
-          "club": "Manchester City (Premier League)",
+          "id": 1556,
+          "name": "Vinicius Junior",
+          "club": "Real Madrid (La Liga)",
           "age": 26,
-          "kgxScore": 82.3,
-          "price": 9.3,
+          "kgxScore": 79.0,
+          "price": 8.2,
+          "horizon": "Prezent"
+        },
+        {
+          "id": 82515,
+          "name": "Karim Adeyemi",
+          "club": "FC Barcelona (La Liga)",
+          "age": 24,
+          "kgxScore": 78.3,
+          "price": 10.9,
           "horizon": "Prezent"
         }
       ]
