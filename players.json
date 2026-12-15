@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T20:56:18Z",
+  "updatedAt": "2026-12-15T00:34:47Z",
   "source": "football-data.org",
   "teams": {
     "65": {
@@ -900,9 +900,9 @@
           "id": 115074,
           "name": "Luis Henrique",
           "club": "Inter (Serie A)",
-          "age": 24,
-          "kgxScore": 70.5,
-          "price": 8.4,
+          "age": 25,
+          "kgxScore": 67.7,
+          "price": 5.7,
           "horizon": "Prezent"
         },
         {
@@ -1206,12 +1206,12 @@
           "horizon": "Prezent"
         },
         {
-          "id": 37428,
-          "name": "Raphinha",
-          "club": "FC Barcelona (La Liga)",
-          "age": 29,
-          "kgxScore": 68.7,
-          "price": 6.0,
+          "id": 33154,
+          "name": "Ferrán Torres",
+          "club": "Paris Saint Germain (Ligue 1)",
+          "age": 26,
+          "kgxScore": 71.4,
+          "price": 6.1,
           "horizon": "Prezent"
         }
       ]
@@ -2628,15 +2628,6 @@
       },
       "similarPlayers": [
         {
-          "id": 115074,
-          "name": "Luis Henrique",
-          "club": "Inter (Serie A)",
-          "age": 24,
-          "kgxScore": 70.5,
-          "price": 8.4,
-          "horizon": "Prezent"
-        },
-        {
           "id": 214533,
           "name": "Fermín López",
           "club": "FC Barcelona (La Liga)",
@@ -2652,6 +2643,15 @@
           "age": 23,
           "kgxScore": 72.0,
           "price": 9.0,
+          "horizon": "Prezent & Viitor"
+        },
+        {
+          "id": 202665,
+          "name": "Aleksandar Pavlović",
+          "club": "Bayern München (Bundesliga)",
+          "age": 22,
+          "kgxScore": 69.7,
+          "price": 8.1,
           "horizon": "Prezent & Viitor"
         }
       ]
@@ -4146,12 +4146,12 @@
           "horizon": "Prezent"
         },
         {
-          "id": 3199,
-          "name": "Rodri",
-          "club": "FC Barcelona (La Liga)",
-          "age": 30,
-          "kgxScore": 70.1,
-          "price": 6.3,
+          "id": 115074,
+          "name": "Luis Henrique",
+          "club": "Inter (Serie A)",
+          "age": 25,
+          "kgxScore": 67.7,
+          "price": 5.7,
           "horizon": "Prezent"
         }
       ]
@@ -4449,7 +4449,7 @@
           "id": 37428,
           "name": "Raphinha",
           "club": "FC Barcelona (La Liga)",
-          "age": 29,
+          "age": 30,
           "kgxScore": 68.7,
           "price": 6.0,
           "horizon": "Prezent"
@@ -6086,7 +6086,7 @@
       "club": "FC Barcelona (La Liga)",
       "playStyle": "possession",
       "pos": "ST",
-      "age": 29,
+      "age": 30,
       "leagueFactor": 0.96,
       "mins": 1927,
       "xg": 0.4,
@@ -7749,7 +7749,7 @@
           "id": 37428,
           "name": "Raphinha",
           "club": "FC Barcelona (La Liga)",
-          "age": 29,
+          "age": 30,
           "kgxScore": 68.7,
           "price": 6.0,
           "horizon": "Prezent"
@@ -8966,7 +8966,7 @@
       "club": "Inter (Serie A)",
       "playStyle": "structured_block",
       "pos": "CM",
-      "age": 24,
+      "age": 25,
       "leagueFactor": 0.94,
       "mins": 1242,
       "xg": 0.06,
@@ -8975,9 +8975,9 @@
       "progCarry": 4.42,
       "def": 1.69,
       "duels": 59.2,
-      "kgxScore": 70.5,
-      "price": 8.4,
-      "valueIndex": 9.7,
+      "kgxScore": 67.7,
+      "price": 5.7,
+      "valueIndex": 11.4,
       "isUndervalued": false,
       "horizon": "Prezent",
       "sampleReliability": "Moderat",
@@ -8988,31 +8988,31 @@
       },
       "similarPlayers": [
         {
-          "id": 81793,
-          "name": "Ryan Gravenberch",
-          "club": "Liverpool (Premier League)",
-          "age": 24,
-          "kgxScore": 70.9,
-          "price": 9.1,
+          "id": 7888,
+          "name": "Phil Foden",
+          "club": "Manchester City (Premier League)",
+          "age": 26,
+          "kgxScore": 69.1,
+          "price": 6.4,
           "horizon": "Prezent"
         },
         {
-          "id": 214533,
-          "name": "Fermín López",
-          "club": "FC Barcelona (La Liga)",
+          "id": 168656,
+          "name": "Andy Diouf",
+          "club": "Inter (Serie A)",
           "age": 23,
-          "kgxScore": 72.0,
-          "price": 9.0,
-          "horizon": "Prezent & Viitor"
+          "kgxScore": 66.6,
+          "price": 7.5,
+          "horizon": "Prezent"
         },
         {
-          "id": 125010,
-          "name": "Jude Bellingham",
-          "club": "Real Madrid (La Liga)",
-          "age": 23,
-          "kgxScore": 72.0,
-          "price": 9.0,
-          "horizon": "Prezent & Viitor"
+          "id": 178722,
+          "name": "Vitinha",
+          "club": "Paris Saint Germain (Ligue 1)",
+          "age": 26,
+          "kgxScore": 65.7,
+          "price": 5.1,
+          "horizon": "Prezent"
         }
       ]
     },
@@ -9117,21 +9117,21 @@
           "horizon": "Prezent"
         },
         {
+          "id": 115074,
+          "name": "Luis Henrique",
+          "club": "Inter (Serie A)",
+          "age": 25,
+          "kgxScore": 67.7,
+          "price": 5.7,
+          "horizon": "Prezent"
+        },
+        {
           "id": 178722,
           "name": "Vitinha",
           "club": "Paris Saint Germain (Ligue 1)",
           "age": 26,
           "kgxScore": 65.7,
           "price": 5.1,
-          "horizon": "Prezent"
-        },
-        {
-          "id": 130173,
-          "name": "Ismael Saibari",
-          "club": "Bayern München (Bundesliga)",
-          "age": 25,
-          "kgxScore": 64.3,
-          "price": 5.0,
           "horizon": "Prezent"
         }
       ]
@@ -9288,21 +9288,21 @@
       },
       "similarPlayers": [
         {
-          "id": 37428,
-          "name": "Raphinha",
-          "club": "FC Barcelona (La Liga)",
-          "age": 29,
-          "kgxScore": 68.7,
-          "price": 6.0,
-          "horizon": "Prezent"
-        },
-        {
           "id": 3373,
           "name": "Ousmane Dembélé",
           "club": "Paris Saint Germain (Ligue 1)",
           "age": 29,
           "kgxScore": 65.3,
           "price": 5.1,
+          "horizon": "Prezent"
+        },
+        {
+          "id": 37428,
+          "name": "Raphinha",
+          "club": "FC Barcelona (La Liga)",
+          "age": 30,
+          "kgxScore": 68.7,
+          "price": 6.0,
           "horizon": "Prezent"
         },
         {
@@ -10266,12 +10266,12 @@
           "horizon": "Prezent"
         },
         {
-          "id": 168656,
-          "name": "Andy Diouf",
+          "id": 115074,
+          "name": "Luis Henrique",
           "club": "Inter (Serie A)",
-          "age": 23,
-          "kgxScore": 66.6,
-          "price": 7.5,
+          "age": 25,
+          "kgxScore": 67.7,
+          "price": 5.7,
           "horizon": "Prezent"
         }
       ]
@@ -10437,15 +10437,6 @@
           "horizon": "Viitor"
         },
         {
-          "id": 115074,
-          "name": "Luis Henrique",
-          "club": "Inter (Serie A)",
-          "age": 24,
-          "kgxScore": 70.5,
-          "price": 8.4,
-          "horizon": "Prezent"
-        },
-        {
           "id": 283110,
           "name": "Thiago Pitarch",
           "club": "Real Madrid (La Liga)",
@@ -10453,6 +10444,15 @@
           "kgxScore": 70.1,
           "price": 10.0,
           "horizon": "Viitor"
+        },
+        {
+          "id": 81793,
+          "name": "Ryan Gravenberch",
+          "club": "Liverpool (Premier League)",
+          "age": 24,
+          "kgxScore": 70.9,
+          "price": 9.1,
+          "horizon": "Prezent"
         }
       ]
     },
@@ -10749,7 +10749,7 @@
           "id": 37428,
           "name": "Raphinha",
           "club": "FC Barcelona (La Liga)",
-          "age": 29,
+          "age": 30,
           "kgxScore": 68.7,
           "price": 6.0,
           "horizon": "Prezent"
@@ -11706,12 +11706,12 @@
           "horizon": "Prezent"
         },
         {
-          "id": 168656,
-          "name": "Andy Diouf",
+          "id": 115074,
+          "name": "Luis Henrique",
           "club": "Inter (Serie A)",
-          "age": 23,
-          "kgxScore": 66.6,
-          "price": 7.5,
+          "age": 25,
+          "kgxScore": 67.7,
+          "price": 5.7,
           "horizon": "Prezent"
         }
       ]
@@ -12000,7 +12000,7 @@
           "id": 37428,
           "name": "Raphinha",
           "club": "FC Barcelona (La Liga)",
-          "age": 29,
+          "age": 30,
           "kgxScore": 68.7,
           "price": 6.0,
           "horizon": "Prezent"
